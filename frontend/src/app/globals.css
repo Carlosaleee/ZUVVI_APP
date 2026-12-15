@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --color-navy-900: #061430;
+  --color-navy-800: #0b1f44;
+  --color-navy-700: #112b57;
+  --color-navy-600: #22406f;
+  --color-navy-500: #3a5588;
+  --color-navy-400: #5b7099;
+  --color-slate-500: #6b7a99;
+  --color-slate-400: #8fa3c4;
+  --color-slate-300: #b9c6de;
+  --color-slate-200: #c5cedf;
+  --color-slate-100: #e8ecf4;
+  --color-slate-50: #f4f6fa;
+  --color-ink-900: #1b2a4a;
+  --color-white: #ffffff;
+  --color-orange-500: #f5622d;
+  --color-orange-100: #ffe9e0;
+  --color-green-500: #1fb784;
+  --color-amber-500: #f2b230;
+  --color-red-500: #e5484d;
+  --color-blue-500: #3e7bfa;
+}
+
+@theme inline {
+  --color-bg-page: var(--color-navy-900);
+  --color-bg-surface-dark: var(--color-navy-700);
+  --color-bg-surface: var(--color-white);
+  --color-bg-muted: var(--color-slate-50);
+  --color-bg-silver: var(--color-slate-100);
+  --color-brand-primary: var(--color-orange-500);
+  --color-brand-primary-soft: var(--color-orange-100);
+  --color-text-primary: var(--color-ink-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-border-default: var(--color-slate-200);
+  --color-status-available: var(--color-green-500);
+  --color-status-reserved: var(--color-amber-500);
+  --color-status-sold: var(--color-navy-400);
+  --font-display: var(--font-poppins), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
+}
+
+body {
+  background-color: var(--color-slate-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
