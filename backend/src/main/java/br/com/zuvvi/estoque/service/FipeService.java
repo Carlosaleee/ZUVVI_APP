@@ -24,6 +24,13 @@ public class FipeService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public Optional<FipeCache> consultarPorMarcaModelo(String marca, String modelo, Integer anoModelo) {
+        return fipeCacheRepository.findFirstByMarcaIgnoreCaseAndModeloIgnoreCaseAndAnoModeloOrderByMesReferenciaDesc(
+                marca, modelo, anoModelo
+        );
+    }
+
     @Transactional
     public FipeCache salvarCache(
             String codigoFipe,

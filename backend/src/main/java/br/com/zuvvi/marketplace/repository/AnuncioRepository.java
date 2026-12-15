@@ -21,6 +21,8 @@ public interface AnuncioRepository extends JpaRepository<Anuncio, Long> {
 
     List<Anuncio> findAllByLojaIdOrderByCriadoEmDesc(Long lojaId);
 
+    List<Anuncio> findAllByAnuncianteUsuarioIdOrderByCriadoEmDesc(Long anuncianteUsuarioId);
+
     // Cross-tenant public queries (explicitly scoped to ATIVO)
     List<Anuncio> findTop30ByStatusOrderByPublicadoEmDesc(Anuncio.Status status);
 

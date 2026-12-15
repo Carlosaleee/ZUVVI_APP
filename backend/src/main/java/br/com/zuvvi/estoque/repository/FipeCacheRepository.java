@@ -11,4 +11,10 @@ public interface FipeCacheRepository extends JpaRepository<FipeCache, Long> {
             Integer anoModelo,
             String combustivel
     );
+
+    Optional<FipeCache> findFirstByMarcaIgnoreCaseAndModeloIgnoreCaseAndAnoModeloOrderByMesReferenciaDesc(
+            String marca,
+            String modelo,
+            Integer anoModelo
+    );
 }

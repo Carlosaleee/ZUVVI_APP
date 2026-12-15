@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/v1/public/fipe")
 public class FipeController {
@@ -19,13 +22,40 @@ public class FipeController {
     }
 
     @GetMapping("/referencia")
-    public ResponseEntity<FipeCache> consultar(
-            @RequestParam String codigoFipe,
+    public ResponseEntity<FipeReferenciaResponse> consultar(
+            @RequestParam(required = false) String codigoFipe,
+            @RequestParam(required = false) String marca,
+            @RequestParam(required = false) String modelo,
             @RequestParam Integer anoModelo,
-            @RequestParam String combustivel
+            @RequestParam(required = false, defaultValue = "FLEX") String combustivel
     ) {
-        return fipeService.consultarReferencia(codigoFipe, anoModelo, combustivel)
-                .map(ResponseEntity::ok)
+        Optional<FipeCache> found = (codigoFipe != null && !codigoFipe.isBlank())
+                ? fipeService.consultarReferencia(codigoFipe, anoModelo, combustivel)
+                : Optional.empty();
+
+        if (found.isEmpty() && marca != null && !marca.isBlank() && modelo != null && !modelo.isBlank()) {
+            found = fipeService.consultarPorMarcaModelo(marca, modelo, anoModelo);
+        }
+
+        return found
+                .map(c -> ResponseEntity.ok(new FipeReferenciaResponse(
+                        c.getCodigoFipe(),
+                        c.getMarca(),
+                        c.getModelo(),
+                        c.getAnoModelo(),
+                        c.getValorFipe(),
+                        c.getMesReferencia()
+                )))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    public record FipeReferenciaResponse(
+            String codigoFipe,
+            String marca,
+            String modelo,
+            Short anoModelo,
+            BigDecimal valorReferencia,
+            String mesReferencia
+    ) {
     }
 }

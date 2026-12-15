@@ -8,7 +8,9 @@ import {
   apiFetch,
   formatBRL,
   getStoredAuth,
+  type KanbanData,
   type LeadItem,
+  type Oportunidade,
   type Veiculo,
 } from "@/lib/api";
 
@@ -24,6 +26,8 @@ export default function CrmClientesPage() {
   const router = useRouter();
   const [leads, setLeads] = useState<LeadItem[]>([]);
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
+  const [oportunidades, setOportunidades] = useState<Oportunidade[]>([]);
+  const [oportunidadeId, setOportunidadeId] = useState("");
   const [selectedLead, setSelectedLead] = useState<LeadItem | null>(null);
 
   const [veiculoId, setVeiculoId] = useState("");
@@ -43,9 +47,13 @@ export default function CrmClientesPage() {
     Promise.all([
       apiFetch<LeadItem[]>("/crm/leads", { auth: true }).catch(() => []),
       apiFetch<Veiculo[]>("/crm/veiculos", { auth: true }).catch(() => []),
-    ]).then(([l, v]) => {
+      apiFetch<KanbanData>("/crm/funil", { auth: true }).catch(() => null),
+    ]).then(([l, v, kanban]) => {
       setLeads(l);
       setVeiculos(v);
+      const ops = kanban?.oportunidades ?? [];
+      setOportunidades(ops);
+      if (ops.length > 0) setOportunidadeId(String(ops[0].id));
       if (l.length > 0) setSelectedLead(l[0]);
       if (v.length > 0) {
         setVeiculoId(String(v[0].id));
@@ -56,7 +64,10 @@ export default function CrmClientesPage() {
 
   async function handleEnviarProposta(e: React.FormEvent) {
     e.preventDefault();
-    if (!veiculoId) return;
+    if (!veiculoId || !oportunidadeId) {
+      setFeedback("Selecione uma oportunidade do funil e um veículo do estoque.");
+      return;
+    }
     setSending(true);
     setFeedback(null);
     try {
@@ -64,11 +75,11 @@ export default function CrmClientesPage() {
         method: "POST",
         auth: true,
         body: JSON.stringify({
+          oportunidadeId: Number(oportunidadeId),
           veiculoId: Number(veiculoId),
           valorProposto: Number(valorProposto),
-          valorEntrada: Number(valorEntrada || 0),
-          validadeDias: Number(validadeDias || 7),
-          observacoes: observacoes || undefined,
+          entrada: Number(valorEntrada || 0),
+          condicoes: observacoes || `Validade de ${validadeDias} dias`,
         }),
       });
       const v = veiculos.find((item) => item.id === Number(veiculoId));
@@ -156,6 +167,25 @@ export default function CrmClientesPage() {
                 Nova proposta
               </h2>
               <form onSubmit={handleEnviarProposta} className="mt-4 space-y-4">
+                <label className="block space-y-1">
+                  <span className="text-sm font-semibold text-[#1B2A4A]">Oportunidade no funil</span>
+                  <select
+                    value={oportunidadeId}
+                    onChange={(e) => setOportunidadeId(e.target.value)}
+                    className="min-h-11 w-full rounded-xl border border-[#C5CEDF] px-3 text-sm text-[#1B2A4A]"
+                  >
+                    {oportunidades.length === 0 ? (
+                      <option value="">Nenhuma oportunidade no funil (receba um lead primeiro)</option>
+                    ) : (
+                      oportunidades.map((op) => (
+                        <option key={op.id} value={op.id}>
+                          #{op.id} · {op.titulo}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </label>
+
                 <label className="block space-y-1">
                   <span className="text-sm font-semibold text-[#1B2A4A]">Veículo do estoque</span>
                   <select

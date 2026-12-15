@@ -148,10 +148,9 @@ export interface AnuncioCrmItem {
 }
 
 export interface AssinaturaResponse {
-  assinaturaId: number;
-  planoCodigo: string;
-  limiteAnuncios: number;
-  valorMensal: number;
+  id: number;
+  planoId: number;
+  gateway: string;
   status: string;
 }
 

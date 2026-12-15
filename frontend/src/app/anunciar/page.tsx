@@ -25,8 +25,8 @@ export default function AnunciarPage() {
   const [anoFabricacao, setAnoFabricacao] = useState("2021");
   const [anoModelo, setAnoModelo] = useState("2021");
   const [km, setKm] = useState("42000");
-  const [cambio, setCambio] = useState("Automático");
-  const [combustivel, setCombustivel] = useState("Flex");
+  const [cambio, setCambio] = useState("AUTOMATICO");
+  const [combustivel, setCombustivel] = useState("FLEX");
   const [placa, setPlaca] = useState("");
   const [cidade, setCidade] = useState("Registro");
   const [uf, setUf] = useState("SP");
@@ -64,34 +64,54 @@ export default function AnunciarPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const veiculo = await apiFetch<{ id: number }>("/crm/veiculos", {
-        method: "POST",
-        auth: true,
-        body: JSON.stringify({
-          marca,
-          modelo,
-          versao: versao || null,
-          placa: placa || null,
-          anoFabricacao: Number(anoFabricacao),
-          anoModelo: Number(anoModelo),
-          km: Number(km),
-          cambio,
-          combustivel,
-          precoVenda: Number(precoVenda),
-        }),
-      });
-      const anuncio = await apiFetch<{ slug: string }>("/crm/anuncios/publicar", {
-        method: "POST",
-        auth: true,
-        body: JSON.stringify({
-          veiculoId: veiculo.id,
-          titulo: `${marca} ${modelo} ${versao} ${anoModelo}`.trim(),
-          descricao: `Anúncio em ${cidade}/${uf}. ${
-            receberPropostasLojas ? "Aceita propostas de lojas (LGPD opt-in)." : ""
-          }`.trim(),
-        }),
-      });
-      setSuccessSlug(anuncio.slug);
+      if (auth.usuario.lojaId) {
+        const veiculo = await apiFetch<{ id: number }>("/crm/veiculos", {
+          method: "POST",
+          auth: true,
+          body: JSON.stringify({
+            marca,
+            modelo,
+            versao: versao || null,
+            placa: placa || null,
+            anoFabricacao: Number(anoFabricacao),
+            anoModelo: Number(anoModelo),
+            km: Number(km),
+            cambio,
+            combustivel,
+            precoVenda: Number(precoVenda),
+          }),
+        });
+        const anuncio = await apiFetch<{ slug: string }>("/crm/anuncios/publicar", {
+          method: "POST",
+          auth: true,
+          body: JSON.stringify({
+            veiculoId: veiculo.id,
+          }),
+        });
+        setSuccessSlug(anuncio.slug);
+      } else {
+        const anuncio = await apiFetch<{ slug: string }>("/particular/anuncios", {
+          method: "POST",
+          auth: true,
+          body: JSON.stringify({
+            marca,
+            modelo,
+            versao: versao || null,
+            anoFabricacao: Number(anoFabricacao),
+            anoModelo: Number(anoModelo),
+            km: Number(km),
+            cambio,
+            combustivel,
+            preco: Number(precoVenda),
+            cidade,
+            uf,
+            descricao: `Anúncio particular em ${cidade}/${uf}. ${
+              receberPropostasLojas ? "Aceita propostas de lojas (LGPD opt-in)." : ""
+            }`.trim(),
+          }),
+        });
+        setSuccessSlug(anuncio.slug);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao publicar anúncio.");
     } finally {
@@ -190,8 +210,35 @@ export default function AnunciarPage() {
                     <Field label="Ano fabricação" type="number" value={anoFabricacao} onChange={(e) => setAnoFabricacao(e.target.value)} />
                     <Field label="Ano modelo" type="number" value={anoModelo} onChange={(e) => setAnoModelo(e.target.value)} />
                     <Field label="Quilometragem" type="number" value={km} onChange={(e) => setKm(e.target.value)} />
-                    <Field label="Câmbio" value={cambio} onChange={(e) => setCambio(e.target.value)} />
-                    <Field label="Combustível" value={combustivel} onChange={(e) => setCombustivel(e.target.value)} />
+                    <label className="block space-y-1.5">
+                      <span className="block text-sm font-semibold text-[#6B7A99]">Câmbio</span>
+                      <select
+                        value={cambio}
+                        onChange={(e) => setCambio(e.target.value)}
+                        className="h-12 w-full rounded-lg border-[1.5px] border-[#C5CEDF] bg-white px-4 text-[16px] text-[#1B2A4A] focus:border-2 focus:border-[#F5622D] focus:outline-none"
+                      >
+                        <option value="AUTOMATICO">Automático</option>
+                        <option value="MANUAL">Manual</option>
+                        <option value="CVT">CVT</option>
+                        <option value="AUTOMATIZADO">Automatizado</option>
+                      </select>
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="block text-sm font-semibold text-[#6B7A99]">Combustível</span>
+                      <select
+                        value={combustivel}
+                        onChange={(e) => setCombustivel(e.target.value)}
+                        className="h-12 w-full rounded-lg border-[1.5px] border-[#C5CEDF] bg-white px-4 text-[16px] text-[#1B2A4A] focus:border-2 focus:border-[#F5622D] focus:outline-none"
+                      >
+                        <option value="FLEX">Flex</option>
+                        <option value="GASOLINA">Gasolina</option>
+                        <option value="ETANOL">Etanol</option>
+                        <option value="DIESEL">Diesel</option>
+                        <option value="HIBRIDO">Híbrido</option>
+                        <option value="ELETRICO">Elétrico</option>
+                        <option value="GNV">GNV</option>
+                      </select>
+                    </label>
                     <div className="grid grid-cols-3 gap-2">
                       <div className="col-span-2">
                         <Field label="Cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} />

@@ -90,4 +90,57 @@ public class AnuncioJdbcWriter {
 
         return Objects.requireNonNull(keyHolder.getKey(), "Generated anuncio.id must not be null").longValue();
     }
+
+    public Long insertAnuncioParticular(
+            Long anuncianteUsuarioId,
+            String slug,
+            String titulo,
+            String descricao,
+            String marca,
+            String modelo,
+            String versao,
+            int anoFabricacao,
+            int anoModelo,
+            int km,
+            String cambio,
+            String combustivel,
+            BigDecimal preco,
+            String cidade,
+            String uf
+    ) {
+        String sql = """
+                INSERT INTO anuncio (
+                    loja_id, veiculo_id, anunciante_usuario_id, origem, slug, titulo, descricao,
+                    marca, modelo, versao, ano_fabricacao, ano_modelo, km, cambio, combustivel,
+                    preco, cidade, uf, localizacao, status, publicado_em
+                ) VALUES (
+                    NULL, NULL, ?, 'PARTICULAR', ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ST_SRID(Point(0, 0), 4326), 'ATIVO', NOW(3)
+                )
+                """;
+
+        var keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, anuncianteUsuarioId);
+            ps.setString(2, slug);
+            ps.setString(3, titulo);
+            ps.setString(4, descricao);
+            ps.setString(5, marca);
+            ps.setString(6, modelo);
+            ps.setString(7, versao);
+            ps.setInt(8, anoFabricacao);
+            ps.setInt(9, anoModelo);
+            ps.setInt(10, km);
+            ps.setString(11, cambio);
+            ps.setString(12, combustivel);
+            ps.setBigDecimal(13, preco);
+            ps.setString(14, cidade);
+            ps.setString(15, uf);
+            return ps;
+        }, keyHolder);
+
+        return Objects.requireNonNull(keyHolder.getKey(), "Generated anuncio.id must not be null").longValue();
+    }
 }

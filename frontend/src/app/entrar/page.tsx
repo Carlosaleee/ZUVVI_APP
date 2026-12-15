@@ -81,34 +81,44 @@ function EntrarContent() {
       }
 
       if (perfil === "lojista") {
+        const cleanCnpj = cnpj.replace(/\D/g, "");
+        if (cleanCnpj.length !== 14) {
+          throw new Error("Informe um CNPJ válido com 14 dígitos.");
+        }
         const res = await apiFetch<AuthResponse>("/auth/cadastro/loja", {
           method: "POST",
           body: JSON.stringify({
             nomeResponsavel: nome || razaoSocial,
-            email,
+            emailResponsavel: email,
+            emailLoja: email,
             senha,
-            telefone: telefone || undefined,
             razaoSocial,
             nomeFantasia: nomeFantasia || razaoSocial,
-            cnpj,
+            cnpj: cleanCnpj,
             cidade,
             uf,
-            codigoIndicacaoRepresentante: codigoRepresentante || undefined,
-            consentimentoLgpd: lgpd,
+            aceiteTermos: lgpd,
           }),
         });
         redirectAfterAuth(res);
       } else if (perfil === "representante") {
-        const res = await apiFetch<AuthResponse>("/public/representantes/cadastro", {
+        const cleanDoc = cnpj.replace(/\D/g, "") || "00000000000100";
+        await apiFetch("/public/representantes/cadastro", {
           method: "POST",
           body: JSON.stringify({
             nome,
             email,
             senha,
-            documentoFiscal: cnpj || "00000000000100",
+            documentoFiscal: cleanDoc,
+            tipoPessoa: cleanDoc.length <= 11 ? "PF" : "PJ",
+            telefone: telefone || undefined,
           }),
         });
-        redirectAfterAuth(res);
+        const loginRes = await apiFetch<AuthResponse>("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, senha }),
+        });
+        redirectAfterAuth(loginRes);
       } else {
         const res = await apiFetch<AuthResponse>("/auth/cadastro/particular", {
           method: "POST",
@@ -116,8 +126,7 @@ function EntrarContent() {
             nome,
             email,
             senha,
-            telefone: telefone || undefined,
-            consentimentoLgpd: lgpd,
+            aceiteTermos: lgpd,
           }),
         });
         redirectAfterAuth(res);

@@ -98,6 +98,59 @@ public class AnuncioService {
                 .orElseThrow(() -> new IllegalStateException("Anúncio recém-criado não encontrado"));
     }
 
+    @Transactional
+    public Anuncio publicarAnuncioParticular(PublicarParticularRequest req, Long usuarioId) {
+        String titulo = String.format("%s %s %s %d",
+                req.marca(),
+                req.modelo(),
+                req.versao() != null ? req.versao() : "",
+                req.anoModelo()
+        ).replaceAll("\\s+", " ").trim();
+
+        String slug = generateUniqueSlug(titulo + "-" + req.cidade());
+        Long anuncioId = anuncioJdbcWriter.insertAnuncioParticular(
+                usuarioId,
+                slug,
+                titulo,
+                req.descricao(),
+                req.marca(),
+                req.modelo(),
+                req.versao(),
+                req.anoFabricacao(),
+                req.anoModelo(),
+                req.km(),
+                req.cambio(),
+                req.combustivel(),
+                req.preco(),
+                req.cidade(),
+                req.uf().toUpperCase(Locale.ROOT)
+        );
+
+        return anuncioRepository.findById(anuncioId)
+                .orElseThrow(() -> new IllegalStateException("Anúncio particular não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Anuncio> listarDoAnunciante(Long usuarioId) {
+        return anuncioRepository.findAllByAnuncianteUsuarioIdOrderByCriadoEmDesc(usuarioId);
+    }
+
+    public record PublicarParticularRequest(
+            String marca,
+            String modelo,
+            String versao,
+            int anoFabricacao,
+            int anoModelo,
+            int km,
+            String cambio,
+            String combustivel,
+            BigDecimal preco,
+            String cidade,
+            String uf,
+            String descricao
+    ) {
+    }
+
     @Transactional(readOnly = true)
     public UsoAnunciosResumo consultarUsoDoTenant() {
         Long lojaId = TenantContext.requireLojaId();

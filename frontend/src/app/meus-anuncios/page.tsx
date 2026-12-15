@@ -26,9 +26,12 @@ export default function MeusAnunciosPage() {
       return;
     }
     setLogged(true);
+    const anunciosPath = auth.usuario.lojaId ? "/crm/anuncios" : "/particular/anuncios";
     Promise.all([
-      apiFetch<AnuncioCrmItem[]>("/crm/anuncios", { auth: true }).catch(() => []),
-      apiFetch<LeadItem[]>("/crm/leads", { auth: true }).catch(() => []),
+      apiFetch<AnuncioCrmItem[]>(anunciosPath, { auth: true }).catch(() => []),
+      auth.usuario.lojaId
+        ? apiFetch<LeadItem[]>("/crm/leads", { auth: true }).catch(() => [])
+        : Promise.resolve([]),
     ])
       .then(([anunciosRes, leadsRes]) => {
         setAnuncios(anunciosRes);

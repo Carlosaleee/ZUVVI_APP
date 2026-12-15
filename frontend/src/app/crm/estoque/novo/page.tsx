@@ -22,8 +22,8 @@ export default function NovoVeiculoPage() {
   const [anoModelo, setAnoModelo] = useState("2021");
   const [placa, setPlaca] = useState("");
   const [km, setKm] = useState("42000");
-  const [cambio, setCambio] = useState("Automático");
-  const [combustivel, setCombustivel] = useState("Flex");
+  const [cambio, setCambio] = useState("AUTOMATICO");
+  const [combustivel, setCombustivel] = useState("FLEX");
   const [precoVenda, setPrecoVenda] = useState("109900");
   const [custoAquisicao, setCustoAquisicao] = useState("");
   const [publicarAoSalvar, setPublicarAoSalvar] = useState(true);
@@ -140,8 +140,35 @@ export default function NovoVeiculoPage() {
               </div>
               <Field label="Placa" value={placa} onChange={(e) => setPlaca(e.target.value.toUpperCase())} placeholder="ABC1D23" />
               <Field label="Quilometragem" type="number" value={km} onChange={(e) => setKm(e.target.value)} />
-              <Field label="Câmbio" value={cambio} onChange={(e) => setCambio(e.target.value)} />
-              <Field label="Combustível" value={combustivel} onChange={(e) => setCombustivel(e.target.value)} />
+              <label className="block space-y-1.5">
+                <span className="block text-sm font-semibold text-[#6B7A99]">Câmbio</span>
+                <select
+                  value={cambio}
+                  onChange={(e) => setCambio(e.target.value)}
+                  className="h-12 w-full rounded-lg border-[1.5px] border-[#C5CEDF] bg-white px-4 text-[16px] text-[#1B2A4A] focus:border-2 focus:border-[#F5622D] focus:outline-none"
+                >
+                  <option value="AUTOMATICO">Automático</option>
+                  <option value="MANUAL">Manual</option>
+                  <option value="CVT">CVT</option>
+                  <option value="AUTOMATIZADO">Automatizado</option>
+                </select>
+              </label>
+              <label className="block space-y-1.5">
+                <span className="block text-sm font-semibold text-[#6B7A99]">Combustível</span>
+                <select
+                  value={combustivel}
+                  onChange={(e) => setCombustivel(e.target.value)}
+                  className="h-12 w-full rounded-lg border-[1.5px] border-[#C5CEDF] bg-white px-4 text-[16px] text-[#1B2A4A] focus:border-2 focus:border-[#F5622D] focus:outline-none"
+                >
+                  <option value="FLEX">Flex</option>
+                  <option value="GASOLINA">Gasolina</option>
+                  <option value="ETANOL">Etanol</option>
+                  <option value="DIESEL">Diesel</option>
+                  <option value="HIBRIDO">Híbrido</option>
+                  <option value="ELETRICO">Elétrico</option>
+                  <option value="GNV">GNV</option>
+                </select>
+              </label>
               <Field label="Preço de venda (R$)" type="number" value={precoVenda} onChange={(e) => setPrecoVenda(e.target.value)} />
               <Field label="Custo de aquisição (opcional)" type="number" value={custoAquisicao} onChange={(e) => setCustoAquisicao(e.target.value)} placeholder="Alimentará Fase 2" />
             </div>

@@ -157,8 +157,8 @@ export default function CrmPlanoPage() {
 
           {resultado && (
             <div className="rounded-lg bg-[#E8F8F2] p-4 text-sm text-[#147A57]">
-              Assinatura #{resultado.assinaturaId} criada ({resultado.planoCodigo} ·{" "}
-              {resultado.limiteAnuncios} anúncios · Status: {resultado.status}).
+              Assinatura #{resultado.id} criada (Plano #{resultado.planoId} · Gateway:{" "}
+              {resultado.gateway} · Status: {resultado.status}).
             </div>
           )}
           {error && (
