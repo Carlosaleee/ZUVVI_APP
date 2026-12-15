@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
+import { Footer } from "@/components/Footer";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -32,7 +33,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`${poppins.variable} ${inter.variable}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="flex min-h-screen flex-col antialiased">
+        <a
+          href="#conteudo-principal"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#F5622D] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+        >
+          Pular para o conteúdo principal
+        </a>
+        <div id="conteudo-principal" className="flex-1">
+          {children}
+        </div>
+        <Footer />
+      </body>
     </html>
   );
 }

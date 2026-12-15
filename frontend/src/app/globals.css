@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --color-navy-900: #061430;
   --color-navy-800: #0b1f44;
@@ -45,6 +47,56 @@ body {
   background-color: var(--color-slate-50);
   color: var(--color-ink-900);
   font-family: var(--font-inter), system-ui, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Global Dark Mode surface adaptation keeping Navy 900/800/700 + Orange ZUVVI */
+html.dark body {
+  background-color: #061430;
+  color: #e8ecf4;
+}
+
+html.dark .bg-\[\#F4F6FA\] {
+  background-color: #081838;
+}
+
+html.dark .bg-white {
+  background-color: #0b1f44;
+}
+
+html.dark .bg-\[\#E8ECF4\] {
+  background-color: #112b57;
+}
+
+html.dark .bg-\[\#FFF8F5\] {
+  background-color: #16294f;
+}
+
+html.dark .text-\[\#061430\],
+html.dark .text-\[\#1B2A4A\] {
+  color: #f4f6fa;
+}
+
+html.dark .text-\[\#6B7A99\] {
+  color: #b9c6de;
+}
+
+html.dark .border-\[\#C5CEDF\],
+html.dark .border-\[\#E8ECF4\] {
+  border-color: #22406f;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #112b57;
+  color: #f4f6fa;
+  border-color: #3a5588;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #8fa3c4;
 }
 
 *:focus-visible {
