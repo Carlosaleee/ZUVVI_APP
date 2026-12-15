@@ -103,15 +103,18 @@ function EntrarContent() {
         redirectAfterAuth(res);
       } else if (perfil === "representante") {
         const cleanDoc = cnpj.replace(/\D/g, "") || "00000000000100";
+        const autoCode =
+          codigoRepresentante.trim().toUpperCase() ||
+          `REP${Date.now().toString().slice(-6)}`;
         await apiFetch("/public/representantes/cadastro", {
           method: "POST",
           body: JSON.stringify({
             nome,
             email,
             senha,
-            documentoFiscal: cleanDoc,
+            codigoIndicacao: autoCode,
             tipoPessoa: cleanDoc.length <= 11 ? "PF" : "PJ",
-            telefone: telefone || undefined,
+            documento: cleanDoc,
           }),
         });
         const loginRes = await apiFetch<AuthResponse>("/auth/login", {
