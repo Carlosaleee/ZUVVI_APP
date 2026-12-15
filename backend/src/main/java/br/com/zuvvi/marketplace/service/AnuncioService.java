@@ -1,0 +1,183 @@
+package br.com.zuvvi.marketplace.service;
+
+import br.com.zuvvi.billing.service.EntitlementService;
+import br.com.zuvvi.estoque.domain.Veiculo;
+import br.com.zuvvi.estoque.service.VeiculoService;
+import br.com.zuvvi.identidade.domain.Loja;
+import br.com.zuvvi.identidade.repository.LojaRepository;
+import br.com.zuvvi.marketplace.domain.Anuncio;
+import br.com.zuvvi.marketplace.repository.AnuncioJdbcWriter;
+import br.com.zuvvi.marketplace.repository.AnuncioRepository;
+import br.com.zuvvi.shared.tenancy.TenantContext;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.text.Normalizer;
+import java.util.List;
+import java.util.Locale;
+
+@Service
+public class AnuncioService {
+
+    private final AnuncioRepository anuncioRepository;
+    private final AnuncioJdbcWriter anuncioJdbcWriter;
+    private final VeiculoService veiculoService;
+    private final EntitlementService entitlementService;
+    private final LojaRepository lojaRepository;
+
+    public AnuncioService(
+            AnuncioRepository anuncioRepository,
+            AnuncioJdbcWriter anuncioJdbcWriter,
+            VeiculoService veiculoService,
+            EntitlementService entitlementService,
+            LojaRepository lojaRepository
+    ) {
+        this.anuncioRepository = anuncioRepository;
+        this.anuncioJdbcWriter = anuncioJdbcWriter;
+        this.veiculoService = veiculoService;
+        this.entitlementService = entitlementService;
+        this.lojaRepository = lojaRepository;
+    }
+
+    @Transactional
+    public Anuncio publicarAnuncioLoja(Long veiculoId, BigDecimal precoOverride, Long usuarioId) {
+        Long lojaId = TenantContext.requireLojaId();
+
+        // Pessimistic lock prevents concurrent publications from exceeding 20/40 limit
+        entitlementService.lockLojaForPublish(lojaId);
+
+        int limite = entitlementService.getLimiteAnunciosAtivos(lojaId);
+        long ativos = anuncioRepository.countActiveByLojaId(lojaId);
+        if (ativos >= limite) {
+            throw new IllegalStateException(
+                    "Limite de anúncios ativos atingido para o plano atual (" + ativos + "/" + limite + ")"
+            );
+        }
+
+        Veiculo veiculo = veiculoService.buscarDoTenant(veiculoId);
+        Loja loja = lojaRepository.findById(lojaId)
+                .orElseThrow(() -> new IllegalArgumentException("Loja não encontrada: " + lojaId));
+
+        String titulo = String.format("%s %s %s %d",
+                veiculo.getMarca(),
+                veiculo.getModelo(),
+                veiculo.getVersao() != null ? veiculo.getVersao() : "",
+                veiculo.getAnoModelo()
+        ).replaceAll("\\s+", " ").trim();
+
+        String slug = generateUniqueSlug(titulo + "-" + loja.getCidade());
+        BigDecimal precoFinal = precoOverride != null ? precoOverride : veiculo.getPrecoVenda();
+
+        Long anuncioId = anuncioJdbcWriter.insertAnuncioLoja(
+                lojaId,
+                veiculo.getId(),
+                usuarioId,
+                slug,
+                titulo,
+                veiculo.getObservacoes(),
+                veiculo.getMarca(),
+                veiculo.getModelo(),
+                veiculo.getVersao(),
+                veiculo.getAnoFabricacao(),
+                veiculo.getAnoModelo(),
+                veiculo.getKm(),
+                veiculo.getCambio().name(),
+                veiculo.getCombustivel().name(),
+                veiculo.getCarroceria(),
+                veiculo.getCor(),
+                precoFinal,
+                veiculo.getValorFipe(),
+                loja.getCidade(),
+                loja.getUf(),
+                loja.getLatitude(),
+                loja.getLongitude()
+        );
+
+        return anuncioRepository.findById(anuncioId)
+                .orElseThrow(() -> new IllegalStateException("Anúncio recém-criado não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public UsoAnunciosResumo consultarUsoDoTenant() {
+        Long lojaId = TenantContext.requireLojaId();
+        int limite = entitlementService.getLimiteAnunciosAtivos(lojaId);
+        long ativos = anuncioRepository.countActiveByLojaId(lojaId);
+        long disponiveis = Math.max(0, limite - ativos);
+        return new UsoAnunciosResumo(ativos, limite, disponiveis);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Anuncio> listarDoTenant() {
+        return anuncioRepository.findAllByLojaIdOrderByCriadoEmDesc(TenantContext.requireLojaId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<AnuncioPublicoDto> listarPublicos() {
+        return anuncioRepository.findTop30ByStatusOrderByPublicadoEmDesc(Anuncio.Status.ATIVO)
+                .stream()
+                .map(AnuncioPublicoDto::from)
+                .toList();
+    }
+
+    private String generateUniqueSlug(String raw) {
+        String base = Normalizer.normalize(raw, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-|-$", "");
+        if (base.isBlank()) {
+            base = "veiculo";
+        }
+        String candidate = base;
+        int suffix = 2;
+        while (anuncioRepository.existsBySlug(candidate)) {
+            candidate = base + "-" + suffix++;
+        }
+        return candidate;
+    }
+
+    public record UsoAnunciosResumo(long ativos, int limite, long disponiveis) {
+    }
+
+    /**
+     * Public DTO strictly omits any real phone number or advertiser user ID (masked-phone rule).
+     */
+    public record AnuncioPublicoDto(
+            Long id,
+            String slug,
+            String titulo,
+            String marca,
+            String modelo,
+            String versao,
+            Short anoModelo,
+            Integer km,
+            String cambio,
+            String combustivel,
+            BigDecimal preco,
+            BigDecimal valorFipe,
+            String cidade,
+            String uf,
+            String origem
+    ) {
+        static AnuncioPublicoDto from(Anuncio a) {
+            return new AnuncioPublicoDto(
+                    a.getId(),
+                    a.getSlug(),
+                    a.getTitulo(),
+                    a.getMarca(),
+                    a.getModelo(),
+                    a.getVersao(),
+                    a.getAnoModelo(),
+                    a.getKm(),
+                    a.getCambio(),
+                    a.getCombustivel(),
+                    a.getPreco(),
+                    a.getValorFipe(),
+                    a.getCidade(),
+                    a.getUf(),
+                    a.getOrigem().name()
+            );
+        }
+    }
+}
