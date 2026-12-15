@@ -32,7 +32,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
       aria-pressed={dark}
       title={dark ? "Mudar para modo claro" : "Mudar para modo escuro"}
-      className={`inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#22406F] bg-[#112B57] px-3.5 text-xs font-semibold text-[#E8ECF4] transition hover:border-[#F5622D] hover:text-white ${className}`}
+      className={`inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5CEDF] bg-[#F4F6FA] px-3.5 text-xs font-semibold text-[#1B2A4A] transition hover:border-[#F5622D] dark:border-[#22406F] dark:bg-[#112B57] dark:text-[#E8ECF4] ${className}`}
     >
       <span aria-hidden="true" className="text-base leading-none text-[#F5622D]">
         {mounted && dark ? "☀" : "☾"}
