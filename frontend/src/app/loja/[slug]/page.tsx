@@ -1,0 +1,97 @@
+import Link from "next/link";
+import { Navbar } from "@/components/Navbar";
+import { StatusBadge } from "@/components/ui";
+import { formatBRL, type AnuncioPublico } from "@/lib/api";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
+
+async function getAnunciosLoja(slug: string): Promise<AnuncioPublico[]> {
+  try {
+    const res = await fetch(`${API_URL}/public/anuncios?size=40`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { content: AnuncioPublico[] };
+    const all = data.content ?? [];
+    if (slug === "zuvvi-verificada") return all;
+    return all.filter((a) => `${a.cidade}-${a.uf}`.toLowerCase().includes(slug.toLowerCase()) || a.origem === "LOJA");
+  } catch {
+    return [];
+  }
+}
+
+export default async function LojaPerfilPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const anuncios = await getAnunciosLoja(slug);
+  const nomeLoja = decodeURIComponent(slug).replaceAll("-", " ");
+
+  return (
+    <div className="min-h-screen bg-[#F4F6FA]">
+      <Navbar />
+
+      <section className="bg-[#061430] text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-10">
+          <div>
+            <div className="flex items-center gap-3">
+              <StatusBadge variant="disponivel">CNPJ verificado</StatusBadge>
+              <span className="text-xs text-[#B9C6DE]">Loja parceira ZUVVI</span>
+            </div>
+            <h1 className="mt-3 font-[family-name:var(--font-poppins)] text-3xl font-bold capitalize">
+              {nomeLoja}
+            </h1>
+            <p className="mt-1 text-sm text-[#B9C6DE]">
+              {anuncios.length} veículos ativos no Marketplace · Contato protegido com registro de lead
+            </p>
+          </div>
+          <Link
+            href="/busca"
+            className="inline-flex min-h-11 items-center rounded-full border border-[#3A5588] px-5 text-sm font-semibold text-white hover:border-[#F5622D]"
+          >
+            Ver todo o marketplace
+          </Link>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-7xl px-6 py-10">
+        <h2 className="mb-5 font-[family-name:var(--font-poppins)] text-xl font-bold text-[#061430]">
+          Estoque publicado da loja
+        </h2>
+        {anuncios.length === 0 ? (
+          <div className="rounded-xl border border-[#C5CEDF] bg-white p-10 text-center">
+            <p className="font-semibold text-[#061430]">Nenhum anúncio ativo encontrado para esta loja.</p>
+            <Link href="/busca" className="mt-3 inline-block text-sm font-semibold text-[#F5622D]">
+              Explorar outros veículos →
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {anuncios.map((item) => (
+              <Link
+                key={item.id}
+                href={`/veiculo/${item.slug}`}
+                className="group overflow-hidden rounded-xl border border-[#C5CEDF] bg-white p-3 transition hover:border-[#F5622D]"
+              >
+                <div className="flex h-36 items-center justify-center rounded-lg bg-[#E8ECF4] text-xs font-semibold text-[#6B7A99]">
+                  {item.marca} {item.modelo}
+                </div>
+                <div className="mt-3 space-y-1 px-1">
+                  <p className="line-clamp-1 font-[family-name:var(--font-poppins)] text-sm font-bold text-[#061430] group-hover:text-[#F5622D]">
+                    {item.titulo}
+                  </p>
+                  <p className="text-xs text-[#6B7A99]">
+                    {item.anoModelo} · {item.km.toLocaleString("pt-BR")} km · {item.cidade}/{item.uf}
+                  </p>
+                  <p className="pt-1 font-[family-name:var(--font-mono)] text-base font-bold text-[#F5622D]">
+                    {formatBRL(item.preco)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

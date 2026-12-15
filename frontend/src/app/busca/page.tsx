@@ -1,127 +1,292 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
-import { Chip, Field, StatusBadge } from "@/components/ui";
-import { apiFetch, type AnuncioPublico, formatBRL } from "@/lib/api";
+import { Button, StatusBadge } from "@/components/ui";
+import { apiFetch, formatBRL, type AnuncioPublico } from "@/lib/api";
 
 function BuscaContent() {
-  const params = useSearchParams();
-  const [query, setQuery] = useState(params.get("q") ?? "");
-  const [cidade, setCidade] = useState(params.get("cidade") ?? "");
-  const [marca, setMarca] = useState<string>("Todas");
-  const [faixaPreco, setFaixaPreco] = useState<string>("Todas");
-  const [anuncios, setAnuncios] = useState<AnuncioPublico[]>([]);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [query, setQuery] = useState(searchParams.get("query") ?? "");
+  const [cidade, setCidade] = useState(searchParams.get("cidade") ?? "");
+  const [precoMax, setPrecoMax] = useState(searchParams.get("precoMax") ?? "");
+  const [anoMin, setAnoMin] = useState(searchParams.get("anoMin") ?? "");
+  const [kmMax, setKmMax] = useState(searchParams.get("kmMax") ?? "");
+  const [cambio, setCambio] = useState(searchParams.get("cambio") ?? "");
+  const [combustivel, setCombustivel] = useState(searchParams.get("combustivel") ?? "");
+  const [apenasLojas, setApenasLojas] = useState(searchParams.get("origem") === "LOJA");
+  const [apenasParticulares, setApenasParticulares] = useState(searchParams.get("origem") === "PARTICULAR");
+  const [modo, setModo] = useState<"lista" | "mapa">("lista");
+
+  const [items, setItems] = useState<AnuncioPublico[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const loadAnuncios = useCallback(async () => {
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams();
+      if (query) qs.set("query", query);
+      if (cidade) qs.set("cidade", cidade);
+      if (precoMax) qs.set("precoMax", precoMax);
+      qs.set("size", "40");
+      const data = await apiFetch<{ content: AnuncioPublico[] }>(`/public/anuncios?${qs.toString()}`);
+      let list = data.content ?? [];
+
+      if (anoMin) list = list.filter((i) => i.anoModelo >= Number(anoMin));
+      if (kmMax) list = list.filter((i) => i.km <= Number(kmMax));
+      if (cambio) list = list.filter((i) => i.cambio.toLowerCase().includes(cambio.toLowerCase()));
+      if (combustivel) list = list.filter((i) => i.combustivel.toLowerCase().includes(combustivel.toLowerCase()));
+      if (apenasLojas && !apenasParticulares) list = list.filter((i) => i.origem === "LOJA");
+      if (apenasParticulares && !apenasLojas) list = list.filter((i) => i.origem !== "LOJA");
+
+      setItems(list);
+    } catch {
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [query, cidade, precoMax, anoMin, kmMax, cambio, combustivel, apenasLojas, apenasParticulares]);
+
   useEffect(() => {
-    apiFetch<AnuncioPublico[]>("/public/anuncios")
-      .then(setAnuncios)
-      .catch(() => setAnuncios([]))
-      .finally(() => setLoading(false));
-  }, []);
+    loadAnuncios();
+  }, [loadAnuncios]);
 
-  const marcas = useMemo(() => {
-    const set = new Set(anuncios.map((a) => a.marca));
-    return ["Todas", ...Array.from(set)];
-  }, [anuncios]);
-
-  const filtrados = useMemo(() => {
-    return anuncios.filter((a) => {
-      if (query && !a.titulo.toLowerCase().includes(query.toLowerCase())) return false;
-      if (cidade && !`${a.cidade} ${a.uf}`.toLowerCase().includes(cidade.toLowerCase())) {
-        return false;
-      }
-      if (marca !== "Todas" && a.marca !== marca) return false;
-      if (faixaPreco === "Até R$ 80 mil" && a.preco > 80000) return false;
-      if (faixaPreco === "R$ 80–120 mil" && (a.preco < 80000 || a.preco > 120000)) return false;
-      if (faixaPreco === "Acima de R$ 120 mil" && a.preco <= 120000) return false;
-      return true;
-    });
-  }, [anuncios, query, cidade, marca, faixaPreco]);
+  function applyFilters(e: React.FormEvent) {
+    e.preventDefault();
+    const qs = new URLSearchParams();
+    if (query) qs.set("query", query);
+    if (cidade) qs.set("cidade", cidade);
+    if (precoMax) qs.set("precoMax", precoMax);
+    router.replace(`/busca?${qs.toString()}`);
+    loadAnuncios();
+  }
 
   return (
-    <main className="mx-auto grid max-w-7xl gap-8 px-6 py-8 lg:grid-cols-[300px_1fr]">
-      <aside className="h-fit space-y-5 rounded-xl border border-[#C5CEDF] bg-white p-6">
-        <h2 className="font-[family-name:var(--font-poppins)] text-xl font-bold text-[#1B2A4A]">
-          Filtros
-        </h2>
-
-        <Field
-          label="Modelo ou versão"
-          placeholder="Ex.: Corolla, Civic..."
+    <main className="mx-auto max-w-7xl px-6 py-8">
+      {/* Top search bar */}
+      <form
+        onSubmit={applyFilters}
+        className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-[#C5CEDF] bg-white px-4 py-3"
+      >
+        <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          placeholder="Buscar marca, modelo ou versão..."
+          className="min-w-[220px] flex-1 text-sm font-medium text-[#1B2A4A] focus:outline-none"
         />
-
-        <Field
-          label="Cidade ou UF"
-          placeholder="Ex.: São Paulo"
+        <input
           value={cidade}
           onChange={(e) => setCidade(e.target.value)}
+          placeholder="Cidade (ex.: Registro)"
+          className="w-44 rounded-lg border border-[#E8ECF4] px-3 py-2 text-sm text-[#1B2A4A]"
         />
+        <Button type="submit" size="sm">
+          Buscar
+        </Button>
+      </form>
 
-        <div className="space-y-2">
-          <p className="text-sm font-semibold text-[#6B7A99]">Marca</p>
-          <div className="flex flex-wrap gap-2">
-            {marcas.map((m) => (
-              <Chip key={m} active={marca === m} onClick={() => setMarca(m)}>
-                {m}
-              </Chip>
-            ))}
+      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+        {/* Left filter sidebar matching Wireframe 08 */}
+        <aside className="h-fit rounded-xl border border-[#C5CEDF] bg-white p-5">
+          <form onSubmit={applyFilters} className="space-y-4">
+            <h2 className="font-[family-name:var(--font-poppins)] text-base font-bold text-[#061430]">
+              Filtros
+            </h2>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-[#6B7A99]">Preço máximo</span>
+              <select
+                value={precoMax}
+                onChange={(e) => setPrecoMax(e.target.value)}
+                className="min-h-10 w-full rounded-lg border border-[#C5CEDF] px-3 text-sm text-[#1B2A4A]"
+              >
+                <option value="">Qualquer valor</option>
+                <option value="50000">Até R$ 50 mil</option>
+                <option value="80000">Até R$ 80 mil</option>
+                <option value="120000">Até R$ 120 mil</option>
+                <option value="200000">Até R$ 200 mil</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-[#6B7A99]">Ano mínimo</span>
+              <input
+                type="number"
+                value={anoMin}
+                onChange={(e) => setAnoMin(e.target.value)}
+                placeholder="Ex.: 2018"
+                className="min-h-10 w-full rounded-lg border border-[#C5CEDF] px-3 text-sm text-[#1B2A4A]"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-[#6B7A99]">Quilometragem máxima</span>
+              <input
+                type="number"
+                value={kmMax}
+                onChange={(e) => setKmMax(e.target.value)}
+                placeholder="Ex.: 90000"
+                className="min-h-10 w-full rounded-lg border border-[#C5CEDF] px-3 text-sm text-[#1B2A4A]"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-[#6B7A99]">Câmbio</span>
+              <select
+                value={cambio}
+                onChange={(e) => setCambio(e.target.value)}
+                className="min-h-10 w-full rounded-lg border border-[#C5CEDF] px-3 text-sm text-[#1B2A4A]"
+              >
+                <option value="">Todos</option>
+                <option value="Automático">Automático</option>
+                <option value="Manual">Manual</option>
+                <option value="CVT">CVT</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-[#6B7A99]">Combustível</span>
+              <select
+                value={combustivel}
+                onChange={(e) => setCombustivel(e.target.value)}
+                className="min-h-10 w-full rounded-lg border border-[#C5CEDF] px-3 text-sm text-[#1B2A4A]"
+              >
+                <option value="">Todos</option>
+                <option value="Flex">Flex</option>
+                <option value="Gasolina">Gasolina</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Elétrico">Elétrico</option>
+                <option value="Híbrido">Híbrido</option>
+              </select>
+            </label>
+
+            <div className="space-y-2 pt-1">
+              <span className="block text-xs font-semibold text-[#6B7A99]">Vendedor</span>
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-[#1B2A4A]">
+                <input
+                  type="checkbox"
+                  checked={apenasLojas}
+                  onChange={(e) => setApenasLojas(e.target.checked)}
+                  className="h-4 w-4 accent-[#F5622D]"
+                />
+                Lojas
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-[#1B2A4A]">
+                <input
+                  type="checkbox"
+                  checked={apenasParticulares}
+                  onChange={(e) => setApenasParticulares(e.target.checked)}
+                  className="h-4 w-4 accent-[#F5622D]"
+                />
+                Particulares
+              </label>
+            </div>
+
+            <Button type="submit" className="w-full">
+              Aplicar
+            </Button>
+          </form>
+        </aside>
+
+        {/* Results */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-[#061430]">
+              {loading ? "Buscando veículos..." : `${items.length} veículos encontrados`}
+            </h1>
+            <div className="inline-flex rounded-full border border-[#C5CEDF] bg-white p-1">
+              <button
+                type="button"
+                onClick={() => setModo("lista")}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold ${
+                  modo === "lista" ? "bg-[#061430] text-white" : "text-[#6B7A99]"
+                }`}
+              >
+                Lista
+              </button>
+              <button
+                type="button"
+                onClick={() => setModo("mapa")}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold ${
+                  modo === "mapa" ? "bg-[#061430] text-white" : "text-[#6B7A99]"
+                }`}
+              >
+                Mapa
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="space-y-2">
-          <p className="text-sm font-semibold text-[#6B7A99]">Faixa de preço</p>
-          <div className="flex flex-wrap gap-2">
-            {["Todas", "Até R$ 80 mil", "R$ 80–120 mil", "Acima de R$ 120 mil"].map((f) => (
-              <Chip key={f} active={faixaPreco === f} onClick={() => setFaixaPreco(f)}>
-                {f}
-              </Chip>
-            ))}
-          </div>
-        </div>
-      </aside>
-
-      <section className="space-y-4">
-        <h1 className="font-[family-name:var(--font-poppins)] text-2xl font-bold text-[#1B2A4A]">
-          {loading ? "Buscando veículos..." : `${filtrados.length} veículos encontrados`}
-        </h1>
-
-        {!loading && filtrados.length === 0 ? (
-          <div className="rounded-xl border border-[#C5CEDF] bg-white p-8 text-center text-[#6B7A99]">
-            Nenhum veículo corresponde aos filtros selecionados.
-          </div>
-        ) : (
-          filtrados.map((item) => (
-            <Link
-              key={item.id}
-              href={`/veiculo/${item.slug}`}
-              className="flex flex-col items-stretch overflow-hidden rounded-xl border border-[#C5CEDF] bg-white transition hover:border-[#F5622D] sm:flex-row sm:items-center"
-            >
-              <div className="flex h-36 w-full shrink-0 items-center justify-center bg-[#E8ECF4] text-sm font-semibold text-[#6B7A99] sm:w-52">
-                Foto
+          {modo === "mapa" && (
+            <div className="rounded-xl border border-[#C5CEDF] bg-[#E8ECF4] p-6">
+              <p className="font-[family-name:var(--font-poppins)] text-sm font-bold text-[#061430]">
+                Visualização por região (busca por raio)
+              </p>
+              <p className="mt-1 text-xs text-[#6B7A99]">
+                Pins agrupados por cidade para os veículos encontrados:
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {items.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/veiculo/${item.slug}`}
+                    className="rounded-full border border-[#F5622D] bg-white px-4 py-2 text-xs font-bold text-[#061430] shadow-xs hover:bg-[#FFE9E0]"
+                  >
+                    📍 {item.cidade}/{item.uf} · {item.marca} {item.modelo} ({formatBRL(item.preco)})
+                  </Link>
+                ))}
               </div>
-              <div className="flex flex-1 flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
-                <div className="space-y-1.5">
-                  <h2 className="text-lg font-semibold text-[#1B2A4A]">{item.titulo}</h2>
-                  <p className="text-sm text-[#6B7A99]">
-                    {item.km.toLocaleString("pt-BR")} km • {item.cambio} • {item.combustivel} •{" "}
-                    {item.cidade}, {item.uf}
-                  </p>
-                  <StatusBadge status="Disponível" label="Disponível" />
-                </div>
-                <p className="font-[family-name:var(--font-poppins)] text-2xl font-bold text-[#F5622D]">
-                  {formatBRL(item.preco)}
-                </p>
-              </div>
-            </Link>
-          ))
-        )}
-      </section>
+            </div>
+          )}
+
+          {!loading && items.length === 0 ? (
+            <div className="rounded-xl border border-[#C5CEDF] bg-white p-10 text-center">
+              <p className="font-semibold text-[#061430]">Nenhum veículo encontrado com esses filtros.</p>
+              <p className="mt-1 text-sm text-[#6B7A99]">
+                Tente limpar o filtro de cidade ou ampliar a faixa de preço.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {items.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col justify-between gap-4 rounded-xl border border-[#C5CEDF] bg-white p-4 sm:flex-row sm:items-center"
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="flex h-32 w-full shrink-0 items-center justify-center rounded-lg bg-[#E8ECF4] text-xs font-semibold text-[#6B7A99] sm:w-48">
+                      {item.marca} {item.modelo}
+                    </div>
+                    <div className="space-y-1.5">
+                      <h2 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-[#061430]">
+                        {item.titulo}
+                      </h2>
+                      <p className="text-sm text-[#6B7A99]">
+                        {item.anoModelo} · {item.km.toLocaleString("pt-BR")} km · {item.cambio} ·{" "}
+                        {item.combustivel} · {item.cidade}/{item.uf}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <span className="font-[family-name:var(--font-mono)] text-xl font-bold text-[#F5622D]">
+                          {formatBRL(item.preco)}
+                        </span>
+                        <StatusBadge variant={item.origem === "LOJA" ? "disponivel" : "vendido"}>
+                          {item.origem === "LOJA" ? "Loja verificada" : "Particular"}
+                        </StatusBadge>
+                      </div>
+                    </div>
+                  </div>
+                  <Link href={`/veiculo/${item.slug}`} className="shrink-0">
+                    <Button variant="secondary">Ver detalhes</Button>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
@@ -130,7 +295,7 @@ export default function BuscaPage() {
   return (
     <div className="min-h-screen bg-[#F4F6FA]">
       <Navbar />
-      <Suspense fallback={<div className="p-8 text-center text-[#6B7A99]">Carregando...</div>}>
+      <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-10 text-sm text-[#6B7A99]">Carregando busca...</div>}>
         <BuscaContent />
       </Suspense>
     </div>

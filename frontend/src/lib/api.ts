@@ -126,6 +126,35 @@ export interface ExtratoRepresentante {
   lancamentos: LancamentoComissao[];
 }
 
+export interface FipeReferencia {
+  codigoFipe: string;
+  marca: string;
+  modelo: string;
+  anoModelo: number;
+  valorReferencia: number;
+  mesReferencia: string;
+}
+
+export interface AnuncioCrmItem {
+  id: number;
+  veiculoId: number;
+  slug: string;
+  titulo: string;
+  preco: number;
+  status: string;
+  publicadoEm: string | null;
+  visualizacoes?: number;
+  leadsCount?: number;
+}
+
+export interface AssinaturaResponse {
+  assinaturaId: number;
+  planoCodigo: string;
+  limiteAnuncios: number;
+  valorMensal: number;
+  status: string;
+}
+
 const STORAGE_KEY = "zuvvi_auth";
 
 export function getStoredAuth(): AuthResponse | null {

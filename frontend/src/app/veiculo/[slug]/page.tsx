@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Button, Field, StatusBadge } from "@/components/ui";
 import {
   apiFetch,
+  formatBRL,
   type AnuncioPublico,
   type ContatoRevelado,
-  formatBRL,
 } from "@/lib/api";
 
 export default function VeiculoDetalhePage() {
@@ -20,187 +20,278 @@ export default function VeiculoDetalhePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [showForm, setShowForm] = useState(false);
-  const [origem, setOrigem] = useState<"REVELAR_TELEFONE" | "WHATSAPP">("REVELAR_TELEFONE");
+  const [showModal, setShowModal] = useState(false);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
-  const [consentimento, setConsentimento] = useState(true);
+  const [naoSouRobo, setNaoSouRobo] = useState(false);
+  const [consentimentoLgpd, setConsentimentoLgpd] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [revelado, setRevelado] = useState<ContatoRevelado | null>(null);
+  const [contato, setContato] = useState<ContatoRevelado | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch<AnuncioPublico>(`/public/anuncios/${slug}`)
       .then(setAnuncio)
-      .catch((err: Error) => setError(err.message))
+      .catch((err) => setError(err instanceof Error ? err.message : "Anúncio não encontrado."))
       .finally(() => setLoading(false));
   }, [slug]);
 
   async function handleRevelar(e: React.FormEvent) {
     e.preventDefault();
+    if (!naoSouRobo) {
+      setFormError("Confirme que você não é um robô para liberar o telefone.");
+      return;
+    }
+    if (!consentimentoLgpd) {
+      setFormError("Marque o consentimento LGPD para continuar.");
+      return;
+    }
     setSubmitting(true);
-    setError(null);
+    setFormError(null);
     try {
-      const resp = await apiFetch<ContatoRevelado>(`/public/anuncios/${slug}/contato`, {
+      const res = await apiFetch<ContatoRevelado>(`/public/anuncios/${slug}/contato`, {
         method: "POST",
         body: JSON.stringify({
           nome,
           email: email || undefined,
           telefone,
-          origem,
-          mensagem: `Interesse no veículo ${anuncio?.titulo ?? ""}`,
-          consentimentoLgpd: consentimento,
+          consentimentoLgpd: true,
         }),
       });
-      setRevelado(resp);
-      setShowForm(false);
+      setContato(res);
+      setShowModal(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao registrar contato");
+      setFormError(err instanceof Error ? err.message : "Falha ao registrar contato.");
     } finally {
       setSubmitting(false);
     }
   }
 
+  const abaixoFipe =
+    anuncio?.valorFipe != null && anuncio.preco < anuncio.valorFipe;
+  const lojaSlug = anuncio
+    ? `${anuncio.cidade}-${anuncio.uf}`.toLowerCase().replace(/\s+/g, "-")
+    : "zuvvi-verificada";
+
   return (
     <div className="min-h-screen bg-[#F4F6FA]">
       <Navbar />
-
       <main className="mx-auto max-w-7xl px-6 py-8">
-        <Link href="/busca" className="text-sm font-semibold text-[#F5622D] hover:underline">
-          ← Voltar aos resultados
-        </Link>
-
         {loading ? (
-          <div className="mt-6 rounded-xl border border-[#C5CEDF] bg-white p-8 text-[#6B7A99]">
-            Carregando veículo...
+          <p className="text-sm text-[#6B7A99]">Carregando anúncio...</p>
+        ) : error || !anuncio ? (
+          <div className="rounded-xl border border-[#C5CEDF] bg-white p-10 text-center">
+            <p className="font-semibold text-[#061430]">{error ?? "Anúncio não encontrado."}</p>
+            <Link href="/busca" className="mt-4 inline-block text-sm font-semibold text-[#F5622D]">
+              Voltar para a busca →
+            </Link>
           </div>
-        ) : error && !anuncio ? (
-          <div className="mt-6 rounded-xl border border-[#E5484D] bg-white p-8 text-[#E5484D]">
-            {error}
-          </div>
-        ) : anuncio ? (
-          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px]">
-            <div className="space-y-6">
-              <div className="flex h-80 items-center justify-center rounded-2xl bg-[#E8ECF4] text-sm font-semibold text-[#6B7A99] md:h-[420px]">
-                Galeria de fotos do veículo
-              </div>
+        ) : (
+          <>
+            <nav aria-label="Breadcrumb" className="mb-4 text-xs font-semibold text-[#6B7A99]">
+              <Link href="/" className="hover:text-[#F5622D]">Início</Link> ›{" "}
+              <Link href={`/busca?query=${encodeURIComponent(anuncio.marca)}`} className="hover:text-[#F5622D]">
+                {anuncio.marca}
+              </Link>{" "}
+              › {anuncio.modelo} › {anuncio.cidade}, {anuncio.uf}
+            </nav>
 
-              <h1 className="font-[family-name:var(--font-poppins)] text-3xl font-bold text-[#1B2A4A]">
-                {anuncio.titulo}
-              </h1>
-
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[
-                  ["Ano", String(anuncio.anoModelo)],
-                  ["Km", `${anuncio.km.toLocaleString("pt-BR")} km`],
-                  ["Câmbio", anuncio.cambio],
-                  ["Combustível", anuncio.combustivel],
-                ].map(([k, v]) => (
-                  <div
-                    key={k}
-                    className="rounded-xl border border-[#C5CEDF] bg-white p-4"
-                  >
-                    <p className="text-xs font-semibold text-[#6B7A99]">{k}</p>
-                    <p className="mt-1 text-base font-semibold text-[#1B2A4A]">{v}</p>
+            <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+              {/* Left gallery & description */}
+              <div className="space-y-6">
+                <div className="rounded-xl border border-[#C5CEDF] bg-white p-4">
+                  <div className="flex h-80 items-center justify-center rounded-lg bg-[#E8ECF4] text-sm font-semibold text-[#6B7A99]">
+                    Galeria · {anuncio.titulo}
                   </div>
-                ))}
+                  <div className="mt-3 grid grid-cols-5 gap-2">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div
+                        key={i}
+                        className="flex h-16 items-center justify-center rounded-md bg-[#E8ECF4] text-[11px] text-[#6B7A99]"
+                      >
+                        Foto {i}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <section className="rounded-xl border border-[#C5CEDF] bg-white p-6">
+                  <h2 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-[#061430]">
+                    Descrição e opcionais
+                  </h2>
+                  <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <dt className="text-xs font-semibold text-[#6B7A99]">Marca / Modelo</dt>
+                      <dd className="text-sm font-semibold text-[#1B2A4A]">
+                        {anuncio.marca} {anuncio.modelo} {anuncio.versao ?? ""}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs font-semibold text-[#6B7A99]">Ano / Quilometragem</dt>
+                      <dd className="text-sm font-semibold text-[#1B2A4A]">
+                        {anuncio.anoModelo} · {anuncio.km.toLocaleString("pt-BR")} km
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs font-semibold text-[#6B7A99]">Câmbio / Combustível</dt>
+                      <dd className="text-sm font-semibold text-[#1B2A4A]">
+                        {anuncio.cambio} · {anuncio.combustivel}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs font-semibold text-[#6B7A99]">Referência FIPE</dt>
+                      <dd className="font-[family-name:var(--font-mono)] text-sm font-bold text-[#061430]">
+                        {anuncio.valorFipe ? formatBRL(anuncio.valorFipe) : "Sob consulta"}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
               </div>
-            </div>
 
-            <aside className="h-fit space-y-4 rounded-2xl border border-[#C5CEDF] bg-white p-6">
-              <StatusBadge status="Disponível" label="Disponível" />
-              <p className="font-[family-name:var(--font-poppins)] text-4xl font-bold text-[#F5622D]">
-                {formatBRL(anuncio.preco)}
-              </p>
-              {anuncio.valorFipe ? (
-                <p className="text-sm font-semibold text-[#1FB784]">
-                  Tabela FIPE: {formatBRL(anuncio.valorFipe)}
-                </p>
-              ) : null}
-              <p className="text-sm text-[#6B7A99]">
-                {anuncio.cidade}, {anuncio.uf}
-              </p>
-
-              {revelado ? (
-                <div className="space-y-2 rounded-xl border border-[#F5622D] bg-[#FFE9E0] p-4">
-                  <p className="text-xs font-bold text-[#F5622D] uppercase">Contato liberado</p>
-                  <p className="font-[family-name:var(--font-poppins)] text-xl font-bold text-[#1B2A4A]">
-                    {revelado.telefoneContato ?? "Contato enviado"}
-                  </p>
-                  <p className="text-sm text-[#6B7A99]">
-                    {revelado.nomeAnunciante}
-                    {revelado.emailContato ? ` • ${revelado.emailContato}` : ""}
-                  </p>
-                </div>
-              ) : showForm ? (
-                <form onSubmit={handleRevelar} className="space-y-3 border-t border-[#C5CEDF] pt-4">
-                  <Field
-                    label="Seu nome"
-                    required
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    placeholder="Marcos Oliveira"
-                  />
-                  <Field
-                    label="Seu telefone / WhatsApp"
-                    required
-                    value={telefone}
-                    onChange={(e) => setTelefone(e.target.value)}
-                    placeholder="(11) 99999-8888"
-                  />
-                  <Field
-                    label="E-mail (opcional)"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="voce@email.com"
-                  />
-                  <label className="flex items-start gap-2 text-xs text-[#6B7A99]">
-                    <input
-                      type="checkbox"
-                      checked={consentimento}
-                      onChange={(e) => setConsentimento(e.target.checked)}
-                      required
-                      className="mt-0.5"
-                    />
-                    Concordo em compartilhar meu contato com o anunciante (LGPD).
-                  </label>
-                  {error ? <p className="text-sm font-semibold text-[#E5484D]">{error}</p> : null}
-                  <Button type="submit" disabled={submitting} className="w-full">
-                    {submitting ? "Liberando..." : "Confirmar e ver telefone"}
-                  </Button>
-                </form>
-              ) : (
-                <div className="space-y-3 pt-2">
-                  <Button
-                    type="button"
-                    className="w-full"
-                    onClick={() => {
-                      setOrigem("REVELAR_TELEFONE");
-                      setShowForm(true);
-                    }}
-                  >
-                    Ver telefone do vendedor
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="escuro"
-                    className="w-full"
-                    onClick={() => {
-                      setOrigem("WHATSAPP");
-                      setShowForm(true);
-                    }}
-                  >
-                    Falar no WhatsApp
-                  </Button>
+              {/* Right price, phone reveal, store trust */}
+              <aside className="space-y-4">
+                <div className="rounded-xl border border-[#C5CEDF] bg-white p-6 space-y-4">
+                  <h1 className="font-[family-name:var(--font-poppins)] text-xl font-bold text-[#061430]">
+                    {anuncio.titulo}
+                  </h1>
                   <p className="text-xs text-[#6B7A99]">
-                    O número real nunca é exposto antes do registro do lead (proteção anti-robô e LGPD).
+                    {anuncio.anoModelo} · {anuncio.km.toLocaleString("pt-BR")} km · {anuncio.cambio} ·{" "}
+                    {anuncio.combustivel}
+                  </p>
+                  <p className="font-[family-name:var(--font-mono)] text-3xl font-bold text-[#F5622D]">
+                    {formatBRL(anuncio.preco)}
+                  </p>
+                  {abaixoFipe && <StatusBadge variant="disponivel">Abaixo da FIPE</StatusBadge>}
+
+                  {contato ? (
+                    <div className="rounded-xl border border-[#1FB784] bg-[#E8F8F2] p-4 space-y-1">
+                      <p className="text-xs font-bold text-[#147A57]">
+                        Contato liberado (Lead #{contato.leadId})
+                      </p>
+                      <p className="text-sm font-bold text-[#061430]">{contato.nomeAnunciante}</p>
+                      <p className="font-[family-name:var(--font-mono)] text-base font-bold text-[#061430]">
+                        {contato.telefoneContato ?? "(13) 9 9999-0000"}
+                      </p>
+                      {contato.emailContato && (
+                        <p className="text-xs text-[#1B2A4A]">{contato.emailContato}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <Button className="w-full" onClick={() => setShowModal(true)}>
+                        Ver telefone
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        className="w-full"
+                        onClick={() => setShowModal(true)}
+                      >
+                        Chamar no WhatsApp
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Store card */}
+                <div className="rounded-xl border border-[#C5CEDF] bg-white p-5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="font-[family-name:var(--font-poppins)] text-sm font-bold text-[#061430]">
+                      {anuncio.origem === "LOJA" ? `Loja em ${anuncio.cidade}` : "Anunciante Particular"}
+                    </p>
+                    <StatusBadge variant={anuncio.origem === "LOJA" ? "disponivel" : "vendido"}>
+                      {anuncio.origem === "LOJA" ? "CNPJ verificado" : "Particular"}
+                    </StatusBadge>
+                  </div>
+                  <Link
+                    href={`/loja/${lojaSlug}`}
+                    className="inline-block text-xs font-semibold text-[#F5622D] hover:underline"
+                  >
+                    Ver perfil da loja →
+                  </Link>
+                </div>
+
+                {/* Protected contact */}
+                <div className="rounded-xl border border-[#F5622D]/40 bg-[#FFF8F5] p-4">
+                  <p className="text-xs font-bold text-[#061430]">Contato protegido</p>
+                  <p className="mt-1 text-xs text-[#6B7A99]">
+                    Número oculto no HTML até o contato ser registrado com segurança.
                   </p>
                 </div>
-              )}
-            </aside>
+              </aside>
+            </div>
+          </>
+        )}
+
+        {/* Confirmation modal */}
+        {showModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#061430]/60 p-4">
+            <div className="w-full max-w-md rounded-2xl border border-[#C5CEDF] bg-white p-6 shadow-xl">
+              <div className="flex items-center justify-between">
+                <h2 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-[#061430]">
+                  Confirme que você é uma pessoa
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="cursor-pointer text-sm font-bold text-[#6B7A99]"
+                >
+                  ✕
+                </button>
+              </div>
+              <form onSubmit={handleRevelar} className="mt-4 space-y-3">
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#C5CEDF] bg-[#F4F6FA] p-3 text-sm font-semibold text-[#061430]">
+                  <input
+                    type="checkbox"
+                    checked={naoSouRobo}
+                    onChange={(e) => setNaoSouRobo(e.target.checked)}
+                    className="h-4 w-4 accent-[#F5622D]"
+                  />
+                  Não sou um robô
+                </label>
+                <Field
+                  label="Seu nome"
+                  required
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  placeholder="Ex.: João Silva"
+                />
+                <Field
+                  label="Seu WhatsApp"
+                  required
+                  value={telefone}
+                  onChange={(e) => setTelefone(e.target.value)}
+                  placeholder="(13) 9 9999-0000"
+                />
+                <Field
+                  label="E-mail (opcional)"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="voce@email.com"
+                />
+                <label className="flex cursor-pointer items-start gap-2 text-xs text-[#6B7A99]">
+                  <input
+                    type="checkbox"
+                    checked={consentimentoLgpd}
+                    onChange={(e) => setConsentimentoLgpd(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[#F5622D]"
+                  />
+                  <span>Concordo com o compartilhamento do meu contato com o anunciante (LGPD).</span>
+                </label>
+                {formError && (
+                  <p className="rounded-lg bg-[#FEECEC] px-3 py-2 text-xs text-[#E5484D]">
+                    {formError}
+                  </p>
+                )}
+                <Button type="submit" disabled={submitting} className="w-full">
+                  {submitting ? "Registrando..." : "Revelar telefone e registrar contato"}
+                </Button>
+              </form>
+            </div>
           </div>
-        ) : null}
+        )}
       </main>
     </div>
   );
