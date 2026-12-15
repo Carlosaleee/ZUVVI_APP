@@ -2,6 +2,7 @@ package br.com.zuvvi.marketplace.api;
 
 import br.com.zuvvi.marketplace.service.AnuncioService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,5 +21,10 @@ public class AnuncioPublicoController {
     @GetMapping
     public List<AnuncioService.AnuncioPublicoDto> listar() {
         return anuncioService.listarPublicos();
+    }
+
+    @GetMapping("/{slug}")
+    public AnuncioService.AnuncioPublicoDto buscarPorSlug(@PathVariable String slug) {
+        return anuncioService.buscarPublicoPorSlug(slug);
     }
 }

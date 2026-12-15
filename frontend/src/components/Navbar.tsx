@@ -30,13 +30,13 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/entrar"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#C5CEDF] bg-white px-6 text-sm font-semibold text-[#1B2A4A] hover:border-[#F5622D]"
+            className="inline-flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-[#C5CEDF] bg-white px-6 text-sm font-semibold text-[#1B2A4A] hover:border-[#F5622D]"
           >
             Entrar
           </Link>
           <Link
-            href="/entrar"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#F5622D] px-6 text-sm font-semibold text-white hover:opacity-95"
+            href="/entrar?tab=cadastro-loja"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#F5622D] px-6 text-sm font-semibold text-white hover:opacity-95"
           >
             Anunciar grátis
           </Link>

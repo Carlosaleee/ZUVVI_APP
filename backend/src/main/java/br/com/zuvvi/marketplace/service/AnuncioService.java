@@ -120,6 +120,13 @@ public class AnuncioService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public AnuncioPublicoDto buscarPublicoPorSlug(String slug) {
+        return anuncioRepository.findBySlugAndStatus(slug, Anuncio.Status.ATIVO)
+                .map(AnuncioPublicoDto::from)
+                .orElseThrow(() -> new IllegalArgumentException("Anúncio não encontrado: " + slug));
+    }
+
     private String generateUniqueSlug(String raw) {
         String base = Normalizer.normalize(raw, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
