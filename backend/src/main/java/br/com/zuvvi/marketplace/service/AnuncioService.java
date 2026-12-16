@@ -287,17 +287,25 @@ public class AnuncioService {
         }
 
         private static String defaultFoto(Anuncio a) {
-            String m = (a.getModelo() + " " + a.getCombustivel()).toLowerCase(Locale.ROOT);
-            if (m.contains("tracker")) return "/vehicles/chevrolet-tracker-premier.jpg";
-            if (m.contains("ranger")) return "/vehicles/ford-ranger-xlt.jpg";
-            if (m.contains("hr-v") || m.contains("hrv")) return "/vehicles/honda-hrv-2021.jpg";
-            if (m.contains("hb20")) return "/vehicles/hyundai-hb20-comfort-plus.jpg";
-            if (m.contains("kicks")) return "/vehicles/nissan-kicks-exclusive.jpg";
-            if (m.contains("gol")) return "/vehicles/volkswagen-gol-1-6-msi-2019.jpg";
-            if (m.contains("dolphin") || m.contains("eletrico")) return "/vehicles/eletrico.svg";
-            if (m.contains("toro") || m.contains("hilux")) return "/vehicles/picape.svg";
-            if (m.contains("compass")) return "/vehicles/suv.svg";
-            if (m.contains("onix") || m.contains("polo")) return "/vehicles/hatch.svg";
+            String t = (a.getTitulo() + " " + a.getModelo() + " " + a.getCombustivel()).toLowerCase(Locale.ROOT);
+            if (t.contains("tracker")) return "/vehicles/chevrolet-tracker-premier.jpg";
+            if (t.contains("ranger")) return "/vehicles/ford-ranger-xlt.jpg";
+            if (t.contains("hr-v") || t.contains("hrv")) return "/vehicles/honda-hrv-2021.jpg";
+            if (t.contains("hb20")) return "/vehicles/hyundai-hb20-comfort-plus.jpg";
+            if (t.contains("kicks")) return "/vehicles/nissan-kicks-exclusive.jpg";
+            if (t.contains("gol")) return "/vehicles/volkswagen-gol-1-6-msi-2019.jpg";
+            if (t.contains("dolphin")) return "/vehicles/byd-dolphin-gs-180ev-2024.jpg";
+            if (t.contains("onix")) return "/vehicles/chevrolet-onix-ltz-2019.jpg";
+            if (t.contains("toro")) return "/vehicles/fiat-toro-volcano-2021.jpg";
+            if (t.contains("civic")) return "/vehicles/honda-civic-touring-2020.jpg";
+            if (t.contains("compass")) return "/vehicles/jeep-compass-longitude-2022.jpg";
+            if (t.contains("corolla") && t.contains("flex")) return "/vehicles/toyota-corolla-xei-flex-2021.jpg";
+            if (t.contains("corolla")) return "/vehicles/toyota-corolla-xei-2021.jpg";
+            if (t.contains("polo") && t.contains("2023")) return "/vehicles/volkswagen-polo-highline-2023.jpg";
+            if (t.contains("polo") && a.getId() != null && a.getId() % 2 == 0) return "/vehicles/volkswagen-polo-highline-2022-02.jpg";
+            if (t.contains("polo")) return "/vehicles/volkswagen-polo-highline-2022.jpg";
+            if (t.contains("eletrico")) return "/vehicles/eletrico.svg";
+            if (t.contains("hilux")) return "/vehicles/picape.svg";
             return "/vehicles/seda.svg";
         }
     }
