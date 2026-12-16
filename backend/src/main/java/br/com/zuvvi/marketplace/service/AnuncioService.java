@@ -262,10 +262,16 @@ public class AnuncioService {
 
         private static String defaultFoto(Anuncio a) {
             String m = (a.getModelo() + " " + a.getCombustivel()).toLowerCase(Locale.ROOT);
+            if (m.contains("tracker")) return "/vehicles/chevrolet-tracker-premier.jpg";
+            if (m.contains("ranger")) return "/vehicles/ford-ranger-xlt.jpg";
+            if (m.contains("hr-v") || m.contains("hrv")) return "/vehicles/honda-hrv-2021.jpg";
+            if (m.contains("hb20")) return "/vehicles/hyundai-hb20-comfort-plus.jpg";
+            if (m.contains("kicks")) return "/vehicles/nissan-kicks-exclusive.jpg";
+            if (m.contains("gol")) return "/vehicles/volkswagen-gol-1-6-msi-2019.jpg";
             if (m.contains("dolphin") || m.contains("eletrico")) return "/vehicles/eletrico.svg";
-            if (m.contains("toro") || m.contains("ranger") || m.contains("hilux")) return "/vehicles/picape.svg";
-            if (m.contains("compass") || m.contains("kicks") || m.contains("tracker") || m.contains("hr-v")) return "/vehicles/suv.svg";
-            if (m.contains("onix") || m.contains("polo") || m.contains("hb20") || m.contains("gol")) return "/vehicles/hatch.svg";
+            if (m.contains("toro") || m.contains("hilux")) return "/vehicles/picape.svg";
+            if (m.contains("compass")) return "/vehicles/suv.svg";
+            if (m.contains("onix") || m.contains("polo")) return "/vehicles/hatch.svg";
             return "/vehicles/seda.svg";
         }
     }
