@@ -9,7 +9,7 @@ import { getStoredAuth, type AuthResponse } from "@/lib/api";
 const NAV_LINKS = [
   { href: "/busca", label: "Comprar" },
   { href: "/anunciar", label: "Vender" },
-  { href: "/busca?origem=LOJA", label: "Lojas" },
+  { href: "/lojas", label: "Lojas" },
   { href: "/crm", label: "CRM" },
   { href: "/representante", label: "Representantes" },
 ];

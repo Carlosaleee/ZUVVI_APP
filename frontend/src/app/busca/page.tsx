@@ -22,6 +22,14 @@ function BuscaContent() {
   const [apenasParticulares, setApenasParticulares] = useState(searchParams.get("origem") === "PARTICULAR");
   const [modo, setModo] = useState<"lista" | "mapa">("lista");
 
+  useEffect(() => {
+    setQuery(searchParams.get("query") ?? "");
+    setCidade(searchParams.get("cidade") ?? "");
+    setPrecoMax(searchParams.get("precoMax") ?? "");
+    setApenasLojas(searchParams.get("origem") === "LOJA");
+    setApenasParticulares(searchParams.get("origem") === "PARTICULAR");
+  }, [searchParams]);
+
   const [items, setItems] = useState<AnuncioPublico[]>([]);
   const [loading, setLoading] = useState(true);
 

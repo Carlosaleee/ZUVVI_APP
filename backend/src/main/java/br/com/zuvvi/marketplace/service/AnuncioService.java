@@ -183,6 +183,32 @@ public class AnuncioService {
     }
 
     @Transactional(readOnly = true)
+    public List<LojaPublicaDto> listarLojasPublicas() {
+        return lojaRepository.findAll().stream()
+                .map(l -> new LojaPublicaDto(
+                        l.getId(),
+                        l.getNomeFantasia(),
+                        l.getSlug(),
+                        l.getCidade(),
+                        l.getUf(),
+                        l.isCnpjVerificado(),
+                        anuncioRepository.countActiveByLojaId(l.getId())
+                ))
+                .toList();
+    }
+
+    public record LojaPublicaDto(
+            Long id,
+            String nomeFantasia,
+            String slug,
+            String cidade,
+            String uf,
+            boolean cnpjVerificado,
+            long anunciosAtivos
+    ) {
+    }
+
+    @Transactional(readOnly = true)
     public AnuncioPublicoDto buscarPublicoPorSlug(String slug) {
         Anuncio anuncio = anuncioRepository.findBySlugAndStatus(slug, Anuncio.Status.ATIVO)
                 .orElseThrow(() -> new IllegalArgumentException("Anúncio não encontrado: " + slug));

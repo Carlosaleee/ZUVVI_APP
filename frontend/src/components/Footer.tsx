@@ -47,7 +47,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/busca?origem=LOJA" className="hover:text-white hover:underline">
+                <Link href="/lojas" className="hover:text-white hover:underline">
                   Lojas verificadas
                 </Link>
               </li>

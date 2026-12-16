@@ -5,16 +5,39 @@ import { formatBRL, type AnuncioPublico } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
 
-async function getAnunciosLoja(slug: string): Promise<AnuncioPublico[]> {
+async function getAnunciosLoja(slug: string): Promise<{ lojaNome: string; anuncios: AnuncioPublico[] }> {
   try {
-    const res = await fetch(`${API_URL}/public/anuncios?size=40`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const data = (await res.json()) as AnuncioPublico[] | { content: AnuncioPublico[] };
-    const all = Array.isArray(data) ? data : data.content ?? [];
-    if (slug === "zuvvi-verificada") return all;
-    return all.filter((a) => `${a.cidade}-${a.uf}`.toLowerCase().includes(slug.toLowerCase()) || a.origem === "LOJA");
+    const [anunciosRes, lojasRes] = await Promise.all([
+      fetch(`${API_URL}/public/anuncios?size=40`, { cache: "no-store" }),
+      fetch(`${API_URL}/public/lojas`, { cache: "no-store" }),
+    ]);
+    const anunciosData = anunciosRes.ok
+      ? ((await anunciosRes.json()) as AnuncioPublico[] | { content: AnuncioPublico[] })
+      : [];
+    const all = Array.isArray(anunciosData) ? anunciosData : anunciosData.content ?? [];
+    const lojas = lojasRes.ok
+      ? ((await lojasRes.json()) as { nomeFantasia: string; slug: string; cidade: string }[])
+      : [];
+
+    const matchedLoja = lojas.find((l) => l.slug.toLowerCase() === slug.toLowerCase());
+    if (matchedLoja) {
+      return {
+        lojaNome: matchedLoja.nomeFantasia,
+        anuncios: all.filter(
+          (a) => a.origem === "LOJA" && a.cidade.toLowerCase() === matchedLoja.cidade.toLowerCase()
+        ),
+      };
+    }
+
+    if (slug === "zuvvi-verificada") return { lojaNome: "ZUVVI Verificada", anuncios: all };
+    return {
+      lojaNome: decodeURIComponent(slug).replaceAll("-", " "),
+      anuncios: all.filter(
+        (a) => `${a.cidade}-${a.uf}`.toLowerCase().includes(slug.toLowerCase()) || a.origem === "LOJA"
+      ),
+    };
   } catch {
-    return [];
+    return { lojaNome: decodeURIComponent(slug).replaceAll("-", " "), anuncios: [] };
   }
 }
 
@@ -24,8 +47,7 @@ export default async function LojaPerfilPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const anuncios = await getAnunciosLoja(slug);
-  const nomeLoja = decodeURIComponent(slug).replaceAll("-", " ");
+  const { lojaNome: nomeLoja, anuncios } = await getAnunciosLoja(slug);
 
   return (
     <div className="min-h-screen bg-[#F4F6FA]">
