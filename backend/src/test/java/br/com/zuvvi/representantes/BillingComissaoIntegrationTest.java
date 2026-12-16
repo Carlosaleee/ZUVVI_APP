@@ -43,6 +43,7 @@ class BillingComissaoIntegrationTest {
         // 1. Cadastrar representante e autenticar no Portal
         String repCode = "REP" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         String repEmail = "rep-" + UUID.randomUUID() + "@zuvvi.test";
+        String repDoc = String.valueOf(10000000000000L + (System.nanoTime() % 89999999999999L));
         String repBody = """
                 {
                   "nome": "Carlos Representante",
@@ -50,9 +51,9 @@ class BillingComissaoIntegrationTest {
                   "senha": "SenhaForte@123",
                   "codigoIndicacao": "%s",
                   "tipoPessoa": "MEI",
-                  "documento": "12345678000199"
+                  "documento": "%s"
                 }
-                """.formatted(repEmail, repCode);
+                """.formatted(repEmail, repCode, repDoc);
 
         mockMvc.perform(post("/api/v1/public/representantes/cadastro")
                         .contentType(MediaType.APPLICATION_JSON)

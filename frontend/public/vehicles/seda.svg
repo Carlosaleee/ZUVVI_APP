@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#061430"/>
+      <stop offset="100%" stop-color="#112B57"/>
+    </linearGradient>
+    <linearGradient id="body" x1="180" y1="180" x2="640" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F6FA"/>
+      <stop offset="100%" stop-color="#C5CEDF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <ellipse cx="400" cy="340" rx="280" ry="26" fill="#030A1A" opacity="0.65"/>
+  <path d="M140 278 C145 250 175 232 230 226 L305 178 C345 162 435 162 495 178 L585 224 C638 232 666 250 668 278 L668 304 C668 314 660 320 648 320 L156 320 C146 320 140 312 140 302 Z" fill="url(#body)"/>
+  <path d="M312 186 L485 186 L556 225 L260 225 Z" fill="#0B1F44"/>
+  <path d="M150 264 L182 256 L176 274 L148 274 Z" fill="#F5622D"/>
+  <path d="M640 258 L666 262 L666 278 L636 276 Z" fill="#FFE9E0"/>
+  <circle cx="245" cy="316" r="42" fill="#0B1F44" stroke="#E8ECF4" stroke-width="6"/>
+  <circle cx="245" cy="316" r="18" fill="#F5622D"/>
+  <circle cx="565" cy="316" r="42" fill="#0B1F44" stroke="#E8ECF4" stroke-width="6"/>
+  <circle cx="565" cy="316" r="18" fill="#F5622D"/>
+  <rect x="36" y="32" width="128" height="32" rx="16" fill="#F5622D"/>
+  <text x="100" y="53" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">SEDÃ · ZUVVI</text>
+</svg>

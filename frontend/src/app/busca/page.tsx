@@ -33,9 +33,25 @@ function BuscaContent() {
       if (cidade) qs.set("cidade", cidade);
       if (precoMax) qs.set("precoMax", precoMax);
       qs.set("size", "40");
-      const data = await apiFetch<{ content: AnuncioPublico[] }>(`/public/anuncios?${qs.toString()}`);
-      let list = data.content ?? [];
+      const data = await apiFetch<AnuncioPublico[] | { content: AnuncioPublico[] }>(
+        `/public/anuncios?${qs.toString()}`
+      );
+      let list = Array.isArray(data) ? data : data.content ?? [];
 
+      if (query.trim()) {
+        const q = query.trim().toLowerCase();
+        list = list.filter(
+          (i) =>
+            i.titulo.toLowerCase().includes(q) ||
+            i.marca.toLowerCase().includes(q) ||
+            i.modelo.toLowerCase().includes(q)
+        );
+      }
+      if (cidade.trim()) {
+        const c = cidade.trim().toLowerCase();
+        list = list.filter((i) => i.cidade.toLowerCase().includes(c));
+      }
+      if (precoMax) list = list.filter((i) => i.preco <= Number(precoMax));
       if (anoMin) list = list.filter((i) => i.anoModelo >= Number(anoMin));
       if (kmMax) list = list.filter((i) => i.km <= Number(kmMax));
       if (cambio) list = list.filter((i) => i.cambio.toLowerCase().includes(cambio.toLowerCase()));
@@ -257,8 +273,12 @@ function BuscaContent() {
                   className="flex flex-col justify-between gap-4 rounded-xl border border-[#C5CEDF] bg-white p-4 sm:flex-row sm:items-center"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div className="flex h-32 w-full shrink-0 items-center justify-center rounded-lg bg-[#E8ECF4] text-xs font-semibold text-[#6B7A99] sm:w-48">
-                      {item.marca} {item.modelo}
+                    <div className="h-32 w-full shrink-0 overflow-hidden rounded-lg bg-[#061430] sm:w-48">
+                      <img
+                        src={item.capaUrl ?? "/vehicles/seda.svg"}
+                        alt={item.titulo}
+                        className="h-full w-full object-cover"
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <h2 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-[#061430]">

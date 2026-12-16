@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#061430"/>
+      <stop offset="100%" stop-color="#22406F"/>
+    </linearGradient>
+    <linearGradient id="body" x1="120" y1="150" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8ECF4"/>
+      <stop offset="100%" stop-color="#8FA3C4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <ellipse cx="400" cy="350" rx="300" ry="26" fill="#030A1A" opacity="0.65"/>
+  <path d="M120 282 L120 220 L315 216 L365 154 L515 154 L588 212 L670 226 L678 268 L678 312 C678 320 670 326 658 326 L138 326 C126 326 120 318 120 306 Z" fill="url(#body)"/>
+  <path d="M372 164 L504 164 L562 214 L344 214 Z" fill="#061430"/>
+  <circle cx="235" cy="316" r="48" fill="#061430" stroke="#F4F6FA" stroke-width="6"/>
+  <circle cx="235" cy="316" r="22" fill="#F5622D"/>
+  <circle cx="565" cy="316" r="48" fill="#061430" stroke="#F4F6FA" stroke-width="6"/>
+  <circle cx="565" cy="316" r="22" fill="#F5622D"/>
+  <rect x="36" y="32" width="136" height="32" rx="16" fill="#F5622D"/>
+  <text x="104" y="53" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">PICAPE · ZUVVI</text>
+</svg>

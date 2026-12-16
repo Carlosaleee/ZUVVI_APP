@@ -39,9 +39,9 @@ export default function AdminPage() {
   const [auditoria, setAuditoria] = useState<AuditEntry[]>([]);
 
   useEffect(() => {
-    apiFetch<{ content: AnuncioPublico[] }>("/public/anuncios?size=20")
+    apiFetch<AnuncioPublico[] | { content: AnuncioPublico[] }>("/public/anuncios?size=20")
       .then((res) => {
-        const list = res.content ?? [];
+        const list = Array.isArray(res) ? res : res.content ?? [];
         setAnuncios(list);
         if (list.length > 0) setSelected(list[0]);
       })
@@ -188,8 +188,12 @@ export default function AdminPage() {
 
               {selected && (
                 <aside className="h-fit rounded-xl border border-[#C5CEDF] bg-white p-6 space-y-4">
-                  <div className="flex h-36 items-center justify-center rounded-lg bg-[#E8ECF4] text-xs font-semibold text-[#6B7A99]">
-                    Fotos do anúncio · {selected.marca}
+                  <div className="h-36 overflow-hidden rounded-lg bg-[#061430]">
+                    <img
+                      src={selected.capaUrl ?? "/vehicles/seda.svg"}
+                      alt={selected.titulo}
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                   <div>
                     <h2 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-[#061430]">

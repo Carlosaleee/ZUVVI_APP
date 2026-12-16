@@ -17,6 +17,7 @@ export default function VeiculoDetalhePage() {
   const slug = params.slug;
 
   const [anuncio, setAnuncio] = useState<AnuncioPublico | null>(null);
+  const [selectedFoto, setSelectedFoto] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,17 +104,36 @@ export default function VeiculoDetalhePage() {
               {/* Left gallery & description */}
               <div className="space-y-6">
                 <div className="rounded-xl border border-[#C5CEDF] bg-white p-4">
-                  <div className="flex h-80 items-center justify-center rounded-lg bg-[#E8ECF4] text-sm font-semibold text-[#6B7A99]">
-                    Galeria · {anuncio.titulo}
+                  <div className="h-80 overflow-hidden rounded-lg bg-[#061430]">
+                    <img
+                      src={
+                        (anuncio.fotos && anuncio.fotos[selectedFoto]) ??
+                        anuncio.capaUrl ??
+                        "/vehicles/seda.svg"
+                      }
+                      alt={anuncio.titulo}
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                   <div className="mt-3 grid grid-cols-5 gap-2">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <div
-                        key={i}
-                        className="flex h-16 items-center justify-center rounded-md bg-[#E8ECF4] text-[11px] text-[#6B7A99]"
+                    {(anuncio.fotos && anuncio.fotos.length > 0
+                      ? anuncio.fotos
+                      : [anuncio.capaUrl ?? "/vehicles/seda.svg", "/vehicles/interior.svg"]
+                    ).map((fotoUrl, i) => (
+                      <button
+                        key={`${fotoUrl}-${i}`}
+                        type="button"
+                        onClick={() => setSelectedFoto(i)}
+                        className={`h-16 cursor-pointer overflow-hidden rounded-md border-2 bg-[#061430] ${
+                          selectedFoto === i ? "border-[#F5622D]" : "border-transparent"
+                        }`}
                       >
-                        Foto {i}
-                      </div>
+                        <img
+                          src={fotoUrl}
+                          alt={`${anuncio.titulo} foto ${i + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
                     ))}
                   </div>
                 </div>

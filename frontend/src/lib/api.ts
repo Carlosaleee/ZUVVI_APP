@@ -34,6 +34,8 @@ export interface AnuncioPublico {
   cidade: string;
   uf: string;
   origem: string;
+  capaUrl?: string;
+  fotos?: string[];
 }
 
 export interface ContatoRevelado {

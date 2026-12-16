@@ -40,7 +40,7 @@ export default async function HomePage() {
           >
             <input
               type="text"
-              name="q"
+              name="query"
               placeholder="Marca, modelo ou versão"
               aria-label="Marca, modelo ou versão"
               className="h-12 rounded-lg border-[1.5px] border-[#C5CEDF] px-4 text-base"
@@ -95,8 +95,12 @@ export default async function HomePage() {
                 href={`/veiculo/${item.slug}`}
                 className="overflow-hidden rounded-xl border border-[#C5CEDF] bg-white transition hover:border-[#F5622D]"
               >
-                <div className="flex h-44 items-center justify-center bg-[#E8ECF4] text-sm font-semibold text-[#6B7A99]">
-                  Foto do veículo
+                <div className="h-44 overflow-hidden bg-[#061430]">
+                  <img
+                    src={item.capaUrl ?? "/vehicles/seda.svg"}
+                    alt={item.titulo}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <div className="space-y-2 p-5">
                   <h3 className="text-lg font-semibold text-[#1B2A4A]">{item.titulo}</h3>

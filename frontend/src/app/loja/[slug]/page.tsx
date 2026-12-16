@@ -9,8 +9,8 @@ async function getAnunciosLoja(slug: string): Promise<AnuncioPublico[]> {
   try {
     const res = await fetch(`${API_URL}/public/anuncios?size=40`, { cache: "no-store" });
     if (!res.ok) return [];
-    const data = (await res.json()) as { content: AnuncioPublico[] };
-    const all = data.content ?? [];
+    const data = (await res.json()) as AnuncioPublico[] | { content: AnuncioPublico[] };
+    const all = Array.isArray(data) ? data : data.content ?? [];
     if (slug === "zuvvi-verificada") return all;
     return all.filter((a) => `${a.cidade}-${a.uf}`.toLowerCase().includes(slug.toLowerCase()) || a.origem === "LOJA");
   } catch {
@@ -73,8 +73,12 @@ export default async function LojaPerfilPage({
                 href={`/veiculo/${item.slug}`}
                 className="group overflow-hidden rounded-xl border border-[#C5CEDF] bg-white p-3 transition hover:border-[#F5622D]"
               >
-                <div className="flex h-36 items-center justify-center rounded-lg bg-[#E8ECF4] text-xs font-semibold text-[#6B7A99]">
-                  {item.marca} {item.modelo}
+                <div className="h-36 overflow-hidden rounded-lg bg-[#061430]">
+                  <img
+                    src={item.capaUrl ?? "/vehicles/seda.svg"}
+                    alt={item.titulo}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <div className="mt-3 space-y-1 px-1">
                   <p className="line-clamp-1 font-[family-name:var(--font-poppins)] text-sm font-bold text-[#061430] group-hover:text-[#F5622D]">

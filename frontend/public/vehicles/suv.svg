@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1F44"/>
+      <stop offset="100%" stop-color="#22406F"/>
+    </linearGradient>
+    <linearGradient id="body" x1="150" y1="150" x2="660" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#B9C6DE"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <ellipse cx="400" cy="346" rx="285" ry="26" fill="#030A1A" opacity="0.65"/>
+  <path d="M135 282 L145 222 C152 204 176 196 225 194 L290 150 C340 140 475 140 535 154 L605 206 C650 214 670 232 672 264 L672 308 C672 318 662 324 650 324 L152 324 C140 324 135 315 135 304 Z" fill="url(#body)"/>
+  <path d="M298 160 L515 162 L578 208 L242 208 Z" fill="#061430"/>
+  <rect x="295" y="140" width="225" height="6" rx="3" fill="#F5622D"/>
+  <circle cx="242" cy="316" r="46" fill="#061430" stroke="#E8ECF4" stroke-width="6"/>
+  <circle cx="242" cy="316" r="20" fill="#F5622D"/>
+  <circle cx="566" cy="316" r="46" fill="#061430" stroke="#E8ECF4" stroke-width="6"/>
+  <circle cx="566" cy="316" r="20" fill="#F5622D"/>
+  <rect x="36" y="32" width="118" height="32" rx="16" fill="#F5622D"/>
+  <text x="95" y="53" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">SUV · ZUVVI</text>
+</svg>

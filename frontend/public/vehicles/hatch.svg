@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#061430"/>
+      <stop offset="100%" stop-color="#1B2A4A"/>
+    </linearGradient>
+    <linearGradient id="body" x1="170" y1="160" x2="620" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5622D"/>
+      <stop offset="100%" stop-color="#D94816"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <ellipse cx="400" cy="342" rx="260" ry="24" fill="#030A1A" opacity="0.65"/>
+  <path d="M160 282 C164 236 188 214 238 206 L310 162 C360 152 455 154 510 176 L585 224 C630 234 648 252 648 282 L648 308 C648 318 640 322 628 322 L176 322 C164 322 160 314 160 304 Z" fill="url(#body)"/>
+  <path d="M316 172 L495 178 L556 222 L258 222 Z" fill="#0B1F44"/>
+  <circle cx="255" cy="318" r="40" fill="#0B1F44" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="255" cy="318" r="16" fill="#E8ECF4"/>
+  <circle cx="550" cy="318" r="40" fill="#0B1F44" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="550" cy="318" r="16" fill="#E8ECF4"/>
+  <rect x="36" y="32" width="132" height="32" rx="16" fill="#112B57" stroke="#F5622D" stroke-width="2"/>
+  <text x="102" y="53" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">HATCH · ZUVVI</text>
+</svg>

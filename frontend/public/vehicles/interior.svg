@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#0B1F44"/>
+  <rect x="60" y="60" width="680" height="330" rx="24" fill="#112B57" stroke="#22406F" stroke-width="3"/>
+  <circle cx="260" cy="235" r="95" fill="none" stroke="#E8ECF4" stroke-width="18"/>
+  <circle cx="260" cy="235" r="28" fill="#F5622D"/>
+  <rect x="248" y="235" width="24" height="90" rx="8" fill="#E8ECF4"/>
+  <rect x="420" y="130" width="250" height="120" rx="16" fill="#061430" stroke="#F5622D" stroke-width="3"/>
+  <text x="545" y="195" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="700">MULTIMÍDIA</text>
+  <text x="545" y="224" text-anchor="middle" fill="#8FA3C4" font-family="sans-serif" font-size="14">INTERIOR · ZUVVI</text>
+  <rect x="420" y="274" width="250" height="60" rx="12" fill="#061430"/>
+</svg>

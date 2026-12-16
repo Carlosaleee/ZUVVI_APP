@@ -167,17 +167,30 @@ public class AnuncioService {
 
     @Transactional(readOnly = true)
     public List<AnuncioPublicoDto> listarPublicos() {
-        return anuncioRepository.findTop30ByStatusOrderByPublicadoEmDesc(Anuncio.Status.ATIVO)
-                .stream()
-                .map(AnuncioPublicoDto::from)
+        List<Anuncio> anuncios = anuncioRepository.findTop30ByStatusOrderByPublicadoEmDesc(Anuncio.Status.ATIVO);
+        List<Long> veiculoIds = anuncios.stream()
+                .map(Anuncio::getVeiculoId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        var fotosPorVeiculo = anuncioJdbcWriter.findFotosByVeiculoIds(veiculoIds);
+        return anuncios.stream()
+                .map(a -> AnuncioPublicoDto.from(
+                        a,
+                        a.getVeiculoId() != null ? fotosPorVeiculo.getOrDefault(a.getVeiculoId(), List.of()) : List.of()
+                ))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public AnuncioPublicoDto buscarPublicoPorSlug(String slug) {
-        return anuncioRepository.findBySlugAndStatus(slug, Anuncio.Status.ATIVO)
-                .map(AnuncioPublicoDto::from)
+        Anuncio anuncio = anuncioRepository.findBySlugAndStatus(slug, Anuncio.Status.ATIVO)
                 .orElseThrow(() -> new IllegalArgumentException("Anúncio não encontrado: " + slug));
+        List<String> fotos = anuncio.getVeiculoId() != null
+                ? anuncioJdbcWriter.findFotosByVeiculoIds(List.of(anuncio.getVeiculoId()))
+                        .getOrDefault(anuncio.getVeiculoId(), List.of())
+                : List.of();
+        return AnuncioPublicoDto.from(anuncio, fotos);
     }
 
     private String generateUniqueSlug(String raw) {
@@ -218,9 +231,14 @@ public class AnuncioService {
             BigDecimal valorFipe,
             String cidade,
             String uf,
-            String origem
+            String origem,
+            String capaUrl,
+            List<String> fotos
     ) {
-        static AnuncioPublicoDto from(Anuncio a) {
+        static AnuncioPublicoDto from(Anuncio a, List<String> fotosDb) {
+            List<String> fotos = (fotosDb != null && !fotosDb.isEmpty())
+                    ? fotosDb
+                    : List.of(defaultFoto(a));
             return new AnuncioPublicoDto(
                     a.getId(),
                     a.getSlug(),
@@ -236,8 +254,19 @@ public class AnuncioService {
                     a.getValorFipe(),
                     a.getCidade(),
                     a.getUf(),
-                    a.getOrigem().name()
+                    a.getOrigem().name(),
+                    fotos.get(0),
+                    fotos
             );
+        }
+
+        private static String defaultFoto(Anuncio a) {
+            String m = (a.getModelo() + " " + a.getCombustivel()).toLowerCase(Locale.ROOT);
+            if (m.contains("dolphin") || m.contains("eletrico")) return "/vehicles/eletrico.svg";
+            if (m.contains("toro") || m.contains("ranger") || m.contains("hilux")) return "/vehicles/picape.svg";
+            if (m.contains("compass") || m.contains("kicks") || m.contains("tracker") || m.contains("hr-v")) return "/vehicles/suv.svg";
+            if (m.contains("onix") || m.contains("polo") || m.contains("hb20") || m.contains("gol")) return "/vehicles/hatch.svg";
+            return "/vehicles/seda.svg";
         }
     }
 }

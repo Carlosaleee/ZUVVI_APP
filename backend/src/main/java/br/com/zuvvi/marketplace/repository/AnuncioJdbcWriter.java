@@ -7,7 +7,13 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Persists Anuncio including MySQL 8.4 POINT SRID 4326 spatial column.
@@ -142,5 +148,29 @@ public class AnuncioJdbcWriter {
         }, keyHolder);
 
         return Objects.requireNonNull(keyHolder.getKey(), "Generated anuncio.id must not be null").longValue();
+    }
+
+    public Map<Long, List<String>> findFotosByVeiculoIds(List<Long> veiculoIds) {
+        if (veiculoIds == null || veiculoIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        String placeholders = veiculoIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        String sql = """
+                SELECT vf.veiculo_id, m.url_cdn
+                FROM veiculo_foto vf
+                JOIN midia m ON m.id = vf.midia_id
+                WHERE vf.veiculo_id IN (%s)
+                ORDER BY vf.capa DESC, vf.ordem ASC
+                """.formatted(placeholders);
+
+        Map<Long, List<String>> result = new HashMap<>();
+        jdbcTemplate.query(sql, rs -> {
+            long veiculoId = rs.getLong("veiculo_id");
+            String url = rs.getString("url_cdn");
+            if (url != null && !url.isBlank()) {
+                result.computeIfAbsent(veiculoId, k -> new ArrayList<>()).add(url);
+            }
+        }, veiculoIds.toArray());
+        return result;
     }
 }

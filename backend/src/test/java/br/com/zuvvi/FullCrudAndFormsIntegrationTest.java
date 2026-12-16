@@ -87,14 +87,15 @@ class FullCrudAndFormsIntegrationTest {
         String accessToken = objectMapper.readTree(authBody).get("accessToken").asText();
 
         // Arrange: cache FIPE por marca/modelo/ano
+        String fipeCode = "99" + String.valueOf(System.nanoTime()).substring(7, 11) + "-1";
         fipeService.salvarCache(
-                "002111-4",
+                fipeCode,
                 FipeCache.TipoVeiculo.CARRO,
                 "Toyota",
                 "Corolla",
                 2021,
                 "FLEX",
-                "2026-12",
+                "2026-11",
                 new BigDecimal("114500.00")
         );
 
@@ -301,6 +302,7 @@ class FullCrudAndFormsIntegrationTest {
         // Representante: cadastro + login + extrato
         String emailRep = "rep-" + UUID.randomUUID() + "@zuvvi.test";
         String repCode = "REP" + String.valueOf(System.nanoTime()).substring(7, 13);
+        String repDoc = String.valueOf(10000000000000L + (System.nanoTime() % 89999999999999L));
         mockMvc.perform(post("/api/v1/public/representantes/cadastro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -310,9 +312,9 @@ class FullCrudAndFormsIntegrationTest {
                                   "senha": "SenhaForte@123",
                                   "codigoIndicacao": "%s",
                                   "tipoPessoa": "PJ",
-                                  "documento": "12345678000199"
+                                  "documento": "%s"
                                 }
-                                """.formatted(emailRep, repCode)))
+                                """.formatted(emailRep, repCode, repDoc)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.codigoIndicacao").isNotEmpty());
 

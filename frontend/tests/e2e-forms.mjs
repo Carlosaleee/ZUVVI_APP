@@ -221,7 +221,7 @@ describe("ZUVVI E2E — Todos os formulários e CRUDs integrados", () => {
         senha: "SenhaForte@123",
         codigoIndicacao: `REP${String(suffix).slice(-6)}`,
         tipoPessoa: "PJ",
-        documento: "12345678000199",
+        documento: String(10000000000000 + ((suffix + 77) % 89999999999999)),
       }),
     });
     assert.equal(repCad.status, 201);
